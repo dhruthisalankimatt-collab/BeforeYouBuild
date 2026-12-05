@@ -1,0 +1,213 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BeforeYouBuild AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#14222e;--mut:#5b6b7a;--line:#d9e1ea;--ac:#1f5fbf;--acs:#e8f0fc;--ok:#1e7a46;--oks:#e5f4eb;--wa:#a86100;--was:#fff3dc;--bad:#b3261e;--bads:#fdeceb;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 18px 60px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:22px;margin:30px 0 10px}h3{font-size:17px}
+.sub{color:var(--mut);max-width:60ch;margin:8px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+.note{background:var(--acs);border:1px solid #c3d6f3;border-radius:8px;padding:10px 14px;margin-top:18px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 16px}
+label{display:block;font-weight:500;font-size:13.5px}
+input,select,textarea{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+input[readonly]{background:#f0f3f7;color:var(--mut)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.drop{border:2px dashed #9db6dc;border-radius:10px;background:#fbfdff;padding:26px;text-align:center;cursor:pointer}
+.drop.over{background:var(--acs)}
+.drop b{font-size:16px}.hint{color:var(--mut);font-size:13px}
+.files{margin:10px 0 0;padding:0;list-style:none;font-size:13.5px}
+.files li{padding:3px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 22px;background:var(--ac);color:#fff;cursor:pointer}
+button.sec{background:#fff;color:var(--ac);border:1px solid var(--ac)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12.5px;font-weight:600}
+.pill.ok{background:var(--oks);color:var(--ok)}.pill.wa,.pill.inc{background:var(--was);color:var(--wa)}.pill.bad{background:var(--bads);color:var(--bad)}.pill.info{background:#eef1f5;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+.wrap{overflow-x:auto}
+.ag{list-style:none;margin:0;padding:0}
+.ag li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;background:#c8d2de;margin-top:5px}
+.run .dot{background:var(--ac);animation:p 1s infinite}.done .dot{background:var(--ok)}
+@keyframes p{50%{opacity:.3}}
+.ag small{display:block;color:var(--mut)}
+.verdict{border-left:6px solid var(--ok);background:var(--oks);padding:14px 16px;border-radius:8px;margin:10px 0}
+.verdict.wa{border-color:var(--wa);background:var(--was)}.verdict.bad{border-color:var(--bad);background:var(--bads)}
+.bar{background:#eef1f5;border-radius:4px;height:10px;min-width:90px}.bar i{display:block;height:100%;border-radius:4px}
+.err{color:var(--bad);font-weight:500;margin-top:10px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 16px;font-size:14px}.kv span:nth-child(odd){color:var(--mut)}
+@media print{.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){.run .dot{animation:none}}
+</style></head><body><main>
+<h1>BeforeYouBuild AI</h1>
+<p class="sub">Upload your design, enter the loads and material, and nine engineering agents screen it and write the report. No setup needed.</p>
+<div class="note noprint"><b>How the numbers are produced.</b> This web version runs closed-form engineering equations (beam, plate, column theory) in your browser. It is a fast screening check, not finite element analysis. Nothing is invented: every figure in the report comes from a formula shown or an input you gave. CAD files are not uploaded anywhere.</div>
+
+<section id="form" class="noprint">
+<div class="card"><h3>1. Upload your design</h3>
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload design files"><b>Drop files here or click to choose</b><div class="hint">STL (dimensions read automatically), STEP, IGES, DXF, PDF, PNG, JPG · up to 30 MB each</div></div>
+<input type="file" id="file" multiple hidden accept=".stl,.step,.stp,.iges,.igs,.dxf,.pdf,.png,.jpg,.jpeg">
+<ul class="files" id="flist"></ul></div>
+
+<div class="card"><h3>2. Describe the part</h3><div class="grid">
+<label>Component name<input id="name" value="Mounting bracket arm"></label>
+<label>Load case<select id="type"></select></label>
+<label>Length (mm)<input id="L" type="number" value="200"></label>
+<label>Width (mm)<input id="b" type="number" value="40"></label>
+<label>Thickness / height (mm)<input id="h" type="number" value="8"></label>
+<label id="dw" hidden>Hole diameter (mm)<input id="d" type="number" value="0"></label></div></div>
+
+<div class="card"><h3>3. Material</h3><div class="grid">
+<label>Material<select id="mat"></select></label>
+<label>Young’s modulus (GPa)<input id="mE" type="number"></label>
+<label>Yield strength (MPa)<input id="mSy" type="number"></label>
+<label>Ultimate strength (MPa)<input id="mSu" type="number"></label>
+<label>Density (kg/m³)<input id="mRho" type="number"></label>
+<label>Endurance strength (MPa, optional)<input id="mSe" type="number" placeholder="for fatigue screen"></label></div>
+<p class="hint">Preset values are typical handbook figures. Check them against your supplier’s certificate, or choose Custom.</p></div>
+
+<div class="card"><h3>4. Loads and requirements</h3><div class="grid">
+<label>Normal load (N)<input id="P" type="number" value="500"></label>
+<label>Maximum load factor (× normal)<input id="fm" type="number" value="1.5" step="0.1"></label>
+<label>Minimum factor of safety<input id="fos" type="number" value="1.5" step="0.1"></label>
+<label>Max deflection (mm, optional)<input id="md" type="number" placeholder="no limit"></label>
+<label>Load cycles (optional)<input id="cy" type="number" placeholder="e.g. 1000000"></label></div>
+<label style="margin-top:12px">Application and operating notes<textarea id="app" rows="2">Bracket arm supporting an enclosure, indoor use.</textarea></label></div>
+
+<p><button id="go">Analyze design</button> <span class="err" id="err" role="alert"></span></p>
+</section>
+
+<section id="pipe" hidden class="card"><h3>Agents at work</h3><ul class="ag" id="ag"></ul></section>
+<section id="rep" hidden></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const f=(x,d=1)=>Number.isFinite(x)?x.toLocaleString("en",{maximumFractionDigits:d,minimumFractionDigits:d}):"–";
+const MATS={"Structural steel (A36)":{E:200,sy:250,su:400,rho:7850},"Aluminium 6061-T6":{E:68.9,sy:276,su:310,rho:2700},"Stainless steel 304 (annealed)":{E:193,sy:215,su:505,rho:8000},"Titanium Ti-6Al-4V (annealed)":{E:113.8,sy:880,su:950,rho:4430},"Custom":null};
+const TYPES={cant:"Cantilever beam, load at free end",ss:"Simply supported beam, load at centre",ten:"Tension plate or bar (optional hole)",col:"Column in compression, pinned both ends"};
+const LOC={cant:"Fixed end, outer fibre",ss:"Mid-span, bottom fibre",ten:"Hole edge at net section (or mid-length)",col:"Whole section / mid-height"};
+$("#type").innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("#mat").innerHTML=Object.keys(MATS).map(k=>`<option>${k}</option>`).join("");
+function setMat(){const m=MATS[$("#mat").value];const ro=!!m;[["mE","E"],["mSy","sy"],["mSu","su"],["mRho","rho"]].forEach(([i,k])=>{const e=$("#"+i);e.readOnly=ro;if(m)e.value=m[k];else if(!e.value)e.value=""})}
+$("#mat").onchange=setMat;setMat();
+$("#type").onchange=()=>{$("#dw").hidden=$("#type").value!="ten"};
+
+let files=[],stl=null;
+const OK=["stl","step","stp","iges","igs","dxf","pdf","png","jpg","jpeg"];
+async function parseSTL(file){const buf=await file.arrayBuffer(),dv=new DataView(buf),V=[];
+ const n=buf.byteLength>=84?dv.getUint32(80,true):0;
+ if(n>0&&buf.byteLength===84+50*n){for(let i=0;i<n;i++){const o=84+i*50+12,t=[];for(let k=0;k<9;k++)t.push(dv.getFloat32(o+k*4,true));V.push(t)}}
+ else{const m=[...new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)].map(a=>[+a[1],+a[2],+a[3]]);for(let i=0;i+2<m.length;i+=3)V.push([...m[i],...m[i+1],...m[i+2]])}
+ if(!V.length||V.some(t=>t.some(x=>!Number.isFinite(x))))return null;
+ const mn=[1/0,1/0,1/0],mx=[-1/0,-1/0,-1/0];let vol=0;
+ for(const t of V){for(let k=0;k<3;k++)for(let a=0;a<3;a++){mn[a]=Math.min(mn[a],t[k*3+a]);mx[a]=Math.max(mx[a],t[k*3+a])}
+  const A=t.slice(0,3),B=t.slice(3,6),C=t.slice(6,9);vol+=(A[0]*(B[1]*C[2]-B[2]*C[1])-A[1]*(B[0]*C[2]-B[2]*C[0])+A[2]*(B[0]*C[1]-B[1]*C[0]))/6}
+ return{tris:V.length,dims:mx.map((v,i)=>v-mn[i]),vol:Math.abs(vol)}}
+async function addFiles(list){stl=null;files=[];
+ for(const fl of list){const ext=fl.name.split(".").pop().toLowerCase();let st="ok",msg="accepted";
+  if(!OK.includes(ext)){st="bad";msg="unsupported format"}else if(fl.size>30e6){st="bad";msg="larger than 30 MB"}
+  else if(ext=="stl"){try{const r=await parseSTL(fl);if(r){stl=r;const[a,b,c]=[...r.dims].sort((x,y)=>y-x);$("#L").value=+a.toFixed(2);$("#b").value=+b.toFixed(2);$("#h").value=+c.toFixed(2);msg=`read ${r.tris.toLocaleString()} triangles; dimensions filled in (assumed mm)`}else{st="bad";msg="could not read mesh"}}catch(e){st="bad";msg="could not read mesh"}}
+  else if(["step","stp","iges","igs"].includes(ext)){st="wa";msg="stored; reading it needs a CAD kernel, so enter dimensions below"}
+  else msg="stored as reference drawing";
+  files.push({n:fl.name,st,msg})}
+ $("#flist").innerHTML=files.map(x=>`<li><span class="pill ${x.st}">${x.st=="ok"?"OK":x.st=="wa"?"Note":"Rejected"}</span> ${esc(x.n)} <span class="hint">${x.msg}</span></li>`).join("")}
+$("#drop").onclick=()=>$("#file").click();
+$("#drop").onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();$("#file").click()}};
+$("#file").onchange=e=>addFiles([...e.target.files]);
+["dragover","dragenter"].forEach(v=>$("#drop").addEventListener(v,e=>{e.preventDefault();$("#drop").classList.add("over")}));
+["dragleave","drop"].forEach(v=>$("#drop").addEventListener(v,e=>{e.preventDefault();$("#drop").classList.remove("over")}));
+$("#drop").addEventListener("drop",e=>addFiles([...e.dataTransfer.files]));
+
+function calc(t,m,L,b,h,d,P){const E=m.E*1000;let s,kt=1,dl=0,Pcr=null,V=b*h*L;
+ if(t=="cant"){s=6*P*L/(b*h*h);dl=P*L**3/(3*E*b*h**3/12)}
+ else if(t=="ss"){s=3*P*L/(2*b*h*h);dl=P*L**3/(48*E*b*h**3/12)}
+ else if(t=="ten"){const dd=d||0;s=P/((b-dd)*h);if(dd>0){const r=dd/b;kt=3-3.13*r+3.66*r*r-1.53*r**3}dl=P*L/(b*h*E);V-=Math.PI*dd*dd/4*h}
+ else{const I=Math.min(b*h**3,h*b**3)/12;Pcr=Math.PI**2*E*I/(L*L);s=P/(b*h)}
+ const sm=s*kt;let fos=m.sy/sm;const fb=Pcr?Pcr/P:null;if(fb)fos=Math.min(fos,fb);
+ return{s,kt,sm,dl,Pcr,fos,fb,mass:V*m.rho*1e-9}}
+function minH(t,m,L,b,h,d,P,fm,dm){const ok=x=>{const r=calc(t,m,L,b,x,d,P);return r.fos>=fm&&(!dm||t=="col"||r.dl<=dm)};let lo=h*.1,hi=h*30;if(!ok(hi))return null;for(let i=0;i<60;i++){const mid=(lo+hi)/2;ok(mid)?hi=mid:lo=mid}return hi}
+function numBeam(t,E,L,b,h,P){const n=4000,dx=L/n,EI=E*b*h**3/12;let th=0,w=0;const ws=[0];for(let i=0;i<n;i++){const x=(i+.5)*dx,M=t=="cant"?P*(L-x):P*Math.min(x,L-x)/2;th+=M/EI*dx;w+=th*dx;ws.push(w)}return Math.abs(t=="cant"?w:ws[n/2]-ws[n]/2)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pill=(s,t)=>`<span class="pill ${s}">${t}</span>`;
+const tr=(...c)=>"<tr>"+c.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+const tbl=(h,rows)=>`<div class="wrap"><table><tr>${h.map(x=>"<th>"+x+"</th>").join("")}</tr>${rows.join("")}</table></div>`;
+const V=id=>parseFloat($("#"+id).value);
+
+$("#go").onclick=async()=>{
+ const t=$("#type").value,L=V("L"),b=V("b"),h=V("h"),d=t=="ten"?(V("d")||0):0,P=V("P"),fm=V("fm"),minF=V("fos"),maxD=V("md")||0,cy=V("cy")||0,Se=V("mSe")||0;
+ const m={E:V("mE"),sy:V("mSy"),su:V("mSu"),rho:V("mRho")};const mname=$("#mat").value;
+ const miss=[];[["Length",L],["Width",b],["Thickness",h],["Normal load",P],["Load factor",fm],["Minimum factor of safety",minF],["Young’s modulus",m.E],["Yield strength",m.sy],["Density",m.rho]].forEach(([n,v])=>{if(!(v>0))miss.push(n)});
+ if(d>=b)miss.push("Hole diameter (must be smaller than width)");if(files.some(x=>x.st=="bad"))miss.push("Remove rejected files");
+ if(miss.length){$("#err").textContent="Check these inputs: "+miss.join(", ")+".";return}
+ $("#err").textContent="";
+ const sc=[["Normal operating load","Baseline service condition",P,minF,1],["Maximum expected load",`Peak load (${fm}× normal)`,P*fm,minF,1],["Foreseeable overload","Misuse case (1.5× maximum)",P*fm*1.5,1,0]].map(([n,pu,p,req,chk])=>{const r=calc(t,m,L,b,h,d,p);const dOk=!(chk&&maxD)||t=="col"||r.dl<=maxD;return{n,pu,p,r,req,dOk,st:r.fos>=req&&dOk?"ok":"bad"}});
+ const g=sc[1].r,nm=sc[0].r;
+ const fat=Se?{fos:Se/nm.sm}:null;if(fat)fat.st=fat.fos>=minF?"ok":"bad";
+ const mode=t=="col"&&g.fb<m.sy/g.sm?"Buckling":"Yielding";
+ const opts=Object.entries(MATS).filter(([k,v])=>v).map(([k,v])=>{const hh=minH(t,v,L,b,h,d,P*fm,minF,maxD);const r=hh?calc(t,v,L,b,hh,d,P*fm):null;return{k,h:hh,r}});
+ const orig=calc(t,m,L,b,h,d,P*fm);
+ const best=opts.filter(o=>o.r).sort((a,c)=>a.r.mass-c.r.mass)[0];
+ const ck=[];const add=(n,s,x)=>ck.push({n,s,x});
+ add("Units and ranges","ok","All dimensions in mm, loads in N, stresses in MPa; all inputs positive.");
+ add("Material data complete",m.su>0&&m.su>=m.sy?"ok":"wa",m.su>0?(m.su>=m.sy?"Modulus, yield and density present; ultimate ≥ yield.":"Ultimate strength is below yield, check the entry."):"Ultimate strength missing; not needed for this screen.");
+ if(t=="cant"||t=="ss"){add("Beam theory valid (length ÷ thickness ≥ 5)",L/h>=5?"ok":"wa",`Ratio is ${f(L/h)}.`+(L/h<5?" Deep beam: shear deformation matters and results are less reliable.":""));
+  const nd=numBeam(t,m.E*1000,L,b,h,P*fm),e=Math.abs(nd-g.dl)/g.dl*100;add("Independent numerical cross-check",e<1?"ok":"bad",`Integrating the moment curve numerically gives ${f(nd,3)} mm vs ${f(g.dl,3)} mm from the formula (${f(e,2)}% difference).`)}
+ add("Small-deflection assumption (deflection ÷ length < 10%)",g.dl/L<.1?"ok":"wa",`Maximum-load ratio is ${f(g.dl/L*100,2)}%.`);
+ add("Linear-elastic range at normal load",nm.sm<m.sy?"ok":"bad",nm.sm<m.sy?"Normal-load stress is below yield, so elastic formulas apply.":"Normal-load stress exceeds yield; deflection results are not valid.");
+ if(t=="ten"&&d>0)add("Hole size within stress-concentration formula range (d ÷ width ≤ 0.6)",d/b<=.6?"ok":"wa",`d ÷ width is ${f(d/b,2)}.`);
+ if(stl){const D=[...stl.dims].sort((x,y)=>y-x),E=[L,b,h].sort((x,y)=>y-x),bad=D.some((x,i)=>Math.abs(x-E[i])/E[i]>.05);add("Entered dimensions match uploaded STL",bad?"wa":"ok",bad?"Entered size differs from the STL bounding box by more than 5%.":"Within 5% of the STL bounding box.")}
+ add("Mesh quality and convergence","info","Not applicable: no finite element mesh is used in this web version.");
+ add("Physical validation","info","None performed. Results are unvalidated by testing.");
+ const nb=ck.filter(c=>c.s=="bad").length,nw=ck.filter(c=>c.s=="wa").length;
+ const anyFail=sc.some(s=>s.st=="bad")||(fat&&fat.st=="bad");
+ const vcls=anyFail||nb?"bad":nw||!Se&&cy?"wa":"";
+ const vtxt=anyFail?"Weakness found. At least one scenario misses its requirement.":nb?"Results flagged by verification. Resolve the failed checks before relying on them.":"No failure indicated in the screened scenarios.";
+
+ const out=[`Inputs complete. ${sc.length+1} scenarios planned; closed-form solver chosen.`,
+  stl?`STL read: ${stl.tris.toLocaleString()} triangles, bounding box ${stl.dims.map(x=>f(x)).join(" × ")} mm.`:"No readable CAD mesh; using the dimensions you entered.",
+  `${mname}: ${["E","yield","density"].join(", ")} present.${Se?"":" Endurance strength missing."}`,
+  `${sc.length} load scenarios generated${Se?" plus a fatigue screen":""}.`,
+  `${TYPES[t]}: peak stress ${f(g.sm)} MPa at maximum load.`,
+  `${mode} governs; lowest factor of safety ${f(g.fos,2)}.`,
+  best?`Lightest passing option: ${best.k}, ${f(best.r.mass,3)} kg.`:"No passing option within 30× thickness.",
+  `${ck.length-nb-nw} passed, ${nw} warnings, ${nb} failed.`,"Report assembled."];
+ const AG=["Orchestrator","Geometry","Material","Scenario","Simulation","Failure prediction","Optimization","Verification","Report"];
+ $("#pipe").hidden=false;$("#rep").hidden=true;$("#go").disabled=true;
+ $("#ag").innerHTML=AG.map(a=>`<li><span class="dot"></span><div><b>${a}</b><small></small></div></li>`).join("");
+ $("#pipe").scrollIntoView({behavior:"smooth"});
+ const li=[...document.querySelectorAll("#ag li")];
+ for(let i=0;i<li.length;i++){li[i].className="run";await sleep(380);li[i].className="done";li[i].querySelector("small").textContent=out[i]}
+ await sleep(250);
+
+ const bar=s=>{const u=Math.min(100,s.r.sm/m.sy*100);return`<div class="bar"><i style="width:${u}%;background:var(--${s.st=="ok"?"ok":"bad"})"></i></div>`};
+ const fm_=[["Yielding",`${f(g.sm)} MPa vs ${f(m.sy)} MPa yield`,`FoS ${f(m.sy/g.sm,2)}`,m.sy/g.sm>=minF?"ok":"bad",LOC[t]],
+  ["Excessive deflection",maxD?`${f(g.dl,2)} mm vs ${f(maxD)} mm limit`:`${f(g.dl,2)} mm (no limit set)`,maxD?`Ratio ${f(maxD/g.dl,2)}`:"–",!maxD?"inc":g.dl<=maxD?"ok":"bad",t=="cant"?"Free end":t=="ss"?"Mid-span":"Along length"]];
+ if(t=="col")fm_.push(["Buckling",`Critical load ${f(g.Pcr)} N vs ${f(P*fm)} N applied`,`FoS ${f(g.fb,2)}`,g.fb>=minF?"ok":"bad","Whole column"]);
+ if(t=="ten"&&d>0)fm_.push(["Stress concentration",`Kt = ${f(g.kt,2)} at the hole`,`Net-section stress ${f(g.s)} MPa`,"info","Hole edge"]);
+ fm_.push(["Fatigue",fat?`Peak stress ${f(nm.sm)} MPa vs ${f(Se)} MPa endurance (fully reversed assumed)`:"Endurance strength not provided",fat?`FoS ${f(fat.fos,2)}`:"–",fat?fat.st:"inc","Highest-stress location"],
+  ["Fracture","No fracture toughness or crack data","–","inc","–"],["Thermal","No thermal loading in this version","–","inc","–"]);
+ const lbl={ok:"Pass",bad:"Fail",inc:"Not assessed",info:"Info",wa:"Warning"};
+ const cs=s=>pill(s,lbl[s]);
+ const so=[...opts.map(o=>({...o,cur:o.k==mname}))];
+ $("#rep").hidden=false;$("#pipe").hidden=false;
+ $("#rep").innerHTML=`<div class="noprint" style="display:flex;gap:10px;margin-top:26px"><button onclick="try{window.print()}catch(e){}">Save report as PDF</button><button class="sec" onclick="location.reload()">New analysis</button></div>
+<h2>Engineering assessment: ${esc($("#name").value||"Component")}</h2>
+<div class="verdict ${vcls}"><b>${vtxt}</b><br>Lowest factor of safety at maximum load: <b>${f(g.fos,2)}</b> (required ${f(minF,2)}). Governing mode: ${mode.toLowerCase()}. This is a screening result, not a certification. Safety-critical parts need review by a qualified engineer.</div>
+<div class="card"><h3>1. Design overview and inputs</h3><div class="kv"><span>Load case</span><span>${TYPES[t]}</span><span>Size</span><span>${f(L,1)} × ${f(b,1)} × ${f(h,1)} mm${d?`, hole Ø${f(d)} mm`:""}</span><span>Normal / maximum load</span><span>${f(P,0)} N / ${f(P*fm,0)} N</span><span>Requirements</span><span>FoS ≥ ${f(minF,2)}${maxD?`, deflection ≤ ${f(maxD)} mm`:""}${cy?`, ${cy.toLocaleString()} cycles`:""}</span><span>Application</span><span>${esc($("#app").value||"Not given")}</span><span>Files</span><span>${files.length?files.map(x=>esc(x.n)).join(", "):"None uploaded"}</span></div></div>
+<div class="card"><h3>2. Geometry</h3><p>${stl?`Read from STL: ${stl.tris.toLocaleString()} triangles, bounding box ${stl.dims.map(x=>f(x,2)).join(" × ")} mm, mesh volume ${f(stl.vol/1000,2)} cm³ (valid only for a closed mesh). Assumed units: mm.`:"No mesh could be read from the uploads, so the geometry is the simple prism defined by your dimensions. Features such as fillets, ribs and joints are not modelled."}</p></div>
+<div class="card"><h3>3. Material</h3>${tbl(["Material","E (GPa)","Yield (MPa)","Ultimate (MPa)","Density (kg/m³)","Endurance (MPa)"],[tr(esc(mname),f(m.E,1),f(m.sy,0),m.su?f(m.su,0):"–",f(m.rho,0),Se?f(Se,0):"not provided")])}</div>
+<div class="card"><h3>4. Scenarios and results</h3>${tbl(["Scenario","Load (N)","Peak stress (MPa)","Utilisation","Deflection (mm)","FoS","Result"],sc.map(s=>tr(`<b>${s.n}</b><br><span class="hint">${s.pu}</span>`,f(s.p,0),f(s.r.sm),bar(s),f(s.r.dl,2),f(s.r.fos,2)+`<br><span class="hint">need ${f(s.req,2)}</span>`,cs(s.st))))}
+<p class="hint">Utilisation is peak stress as a share of yield. Method: ${t=="cant"?"σ = 6PL/(bh²), δ = PL³/(3EI)":t=="ss"?"σ = 3PL/(2bh²), δ = PL³/(48EI)":t=="ten"?"σ = P/net area × Kt (Peterson hole formula), δ = PL/(AE)":"σ = P/A, Euler buckling Pcr = π²EI/L²"}. Linear elastic, static, room temperature, ideal supports.</p></div>
+<div class="card"><h3>5. Failure modes</h3>${tbl(["Mode","Evidence","Margin","Status","Critical location"],fm_.map(r=>tr(r[0],r[1],r[2],cs(r[3]),r[4])))}</div>
+<div class="card"><h3>6. Optimization: lightest design that meets requirements</h3><p class="hint">Thickness is solved for each material at maximum load so FoS ≥ ${f(minF,2)}${maxD?" and deflection is within the limit":""}. Width and length stay fixed.</p>${tbl(["Material","Thickness (mm)","Mass (kg)","FoS","Deflection (mm)","Mass vs current design"],[tr(`<b>Current design</b> (${esc(mname)})`,f(h,2),f(orig.mass,3),f(orig.fos,2),f(orig.dl,2),"–"),...so.map(o=>o.r?tr(esc(o.k)+(o===best?" "+pill("ok","Lightest"):""),f(o.h,2),f(o.r.mass,3),f(o.r.fos,2),f(o.r.dl,2),(o.r.mass/orig.mass-1>0?"+":"")+f((o.r.mass/orig.mass-1)*100,0)+"%"):tr(esc(o.k),"–","–","–","–","No solution up to 30× thickness"))])}</div>
+<div class="card"><h3>7. Independent verification</h3>${tbl(["Check","Status","Detail"],ck.map(c=>tr(c.n,cs(c.s),c.x)))}</div>
+<div class="card"><h3>8. Assumptions, limits and uncertainty</h3><ul><li>Closed-form theory, not finite element analysis. Local stresses at joints, fillets and contacts are not captured.</li><li>Material values are typical, not measured. Real stock varies.</li><li>Fatigue, fracture, thermal, vibration and impact were ${Se?"only partly":"not"} assessed.</li><li>Not every real-world condition is covered; only the three load scenarios above.</li><li>No physical validation. Test a prototype before approving a safety-critical part.</li></ul></div>`;
+ $("#go").disabled=false;$("#rep").scrollIntoView({behavior:"smooth"})};
+</script></body></html>

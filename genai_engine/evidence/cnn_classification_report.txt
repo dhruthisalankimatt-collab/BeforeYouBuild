@@ -1,0 +1,12 @@
+                    precision    recall  f1-score   support
+
+     0_Deck_Normal       0.45      0.17      0.24       300
+    1_Deck_Cracked       0.47      0.81      0.59       300
+     2_Wall_Normal       0.52      0.47      0.49       300
+    3_Wall_Cracked       0.48      0.56      0.52       300
+ 4_Pavement_Normal       0.56      0.20      0.29       300
+5_Pavement_Cracked       0.54      0.81      0.65       300
+
+          accuracy                           0.50      1800
+         macro avg       0.51      0.50      0.47      1800
+      weighted avg       0.51      0.50      0.47      1800

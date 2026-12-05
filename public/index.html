@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BeforeYouBuild AI — Multi-Agent Engineering & Failure Prediction Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="logo-title">BeforeYouBuild <span>AI</span></h1>
+        <p class="logo-subtitle">Multi-Agent Engineering Simulation & Failure Prediction</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button id="btnTryDemo" class="btn btn-outline" title="Load River Crossing Bridge sample">
+        <span class="btn-icon">⚡</span> Try Demo
+      </button>
+      <button id="btnOpenHistory" class="btn btn-secondary" title="View past analysis runs">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        History
+      </button>
+      <div id="keyStatusBadge" class="key-badge badge-checking" style="display: none;">
+        <span class="pulse-dot"></span> Checking Status...
+      </div>
+      <button id="btnOpenSettings" class="btn btn-secondary" style="display: none;" title="Configuration">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+    <!-- HERO INTRO -->
+    <section class="hero-section">
+      <div class="hero-badge">Autonomous Multi-Agent Engineering Platform</div>
+      <h2 class="hero-title">Evaluate Engineering Designs Virtually Before Physical Fabrication</h2>
+      <p class="hero-desc">
+        Upload an engineering drawing, blueprint, CAD schematic, or cross-section. Specialized AI agents deconstruct every wall, beam, screw, and bolt, formulate real-world environmental load scenarios, audit structural sustainability, pinpoint design gaps, highlight exact failure points, and synthesize optimized engineering remediations.
+      </p>
+
+      <!-- HOW THIS WORKS & LIMITATIONS COLLAPSIBLE -->
+      <details class="how-it-works-panel">
+        <summary>ℹ️ How BeforeYouBuild AI Works & Engineering Limitations</summary>
+        <div class="how-it-works-content">
+          <p>
+            <strong>Pipeline Overview:</strong> Six autonomous agents evaluate your blueprint sequentially using advanced vision and reasoning AI models:
+            (1) Vision Deconstruction catalogs members and joints;
+            (2) Scenario Modeling formulates environmental and dynamic loads;
+            (3) Structural Integrity audits failure modes, design gaps, and localized coordinates;
+            (4) Visual Highlighting generates high-precision overlays and server-side SVG simulation renders;
+            (5) Optimization formulates dimensional, reinforcement, and material fixes;
+            (6) Master Report conducts independent consistency verification.
+          </p>
+          <p class="disclaimer-note">
+            <strong>Important Safety Notice:</strong> All quantitative outputs (Factor of Safety, stress values, deflections) are <em>AI screening estimates</em> intended for early design-stage decision support and risk mitigation. They do not constitute formal engineering stamps or replace stamped review by a licensed Professional Engineer (PE / SE) or certified FEA/CFD code simulations.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- UPLOAD & DESIGN CARD FORM -->
+    <section class="card upload-card" id="inputCard">
+      <div class="card-header">
+        <h3 class="card-title">
+          <span class="step-num">1</span> Submit Engineering Design Card
+        </h3>
+        <span class="card-badge">Supports PNG, JPG, JPEG, WEBP (Raster drawings)</span>
+      </div>
+
+      <div class="form-grid">
+        <!-- DROPZONE -->
+        <div class="dropzone-col">
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+            <div class="drop-content" id="dropContent">
+              <div class="drop-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <p class="drop-primary">Drag & drop your engineering drawing or diagram here</p>
+              <p class="drop-secondary">or <span class="highlight">browse files</span> (PNG, JPG, WEBP up to 35 MB)</p>
+              <div class="drop-tags">
+                <span>Building Schematics</span>
+                <span>Bridges & Trusses</span>
+                <span>Fastened Assemblies</span>
+                <span>Machined Brackets</span>
+              </div>
+            </div>
+            <!-- PREVIEW CONTAINER -->
+            <div class="preview-box" id="previewBox" style="display: none;">
+              <img id="previewImg" src="" alt="Design Preview">
+              <button type="button" class="btn-remove-file" id="btnRemoveFile" title="Remove file">✕</button>
+              <div class="file-meta" id="fileMeta"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- METADATA INPUTS -->
+        <div class="meta-col">
+          <div class="form-group">
+            <label for="componentName">Component or Structure Name</label>
+            <input type="text" id="componentName" class="form-control" maxlength="150" placeholder="e.g. River Crossing Bridge Blueprint, 3-Story Frame, Mounting Bracket">
+          </div>
+
+          <div class="form-group">
+            <label for="systemType">Structural Category</label>
+            <select id="systemType" class="form-control">
+              <option value="Civil Structure / Bridge / Truss">Civil Structure / Bridge / Truss</option>
+              <option value="Architectural Building / Structural Frame">Architectural Building / Structural Frame</option>
+              <option value="Mechanical Assembly / Bracket / Mounting">Mechanical Assembly / Bracket / Mounting</option>
+              <option value="Pressure Vessel / Piping & Enclosure">Pressure Vessel / Piping & Enclosure</option>
+              <option value="Aerospace / Vehicle Structural Component">Aerospace / Vehicle Structural Component</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="applicationNotes">Operating Environment & Application Notes</label>
+            <textarea id="applicationNotes" class="form-control" rows="3" maxlength="2000" placeholder="e.g. River crossing bridge exposed to high seasonal currents, scour risks, dynamic vehicular traffic, freeze-thaw cycles."></textarea>
+          </div>
+
+          <button id="btnAnalyze" class="btn btn-primary btn-block">
+            <span class="btn-icon">⚡</span> Launch Multi-Agent Engineering Analysis
+          </button>
+          <div id="formError" class="alert-error" style="display: none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE MULTI-AGENT EXECUTION BOARD -->
+    <section class="card agent-pipeline-card" id="pipelineCard" style="display: none;">
+      <div class="card-header">
+        <h3 class="card-title">
+          <span class="step-num">2</span> Autonomous Engineering Agents at Work
+        </h3>
+        <div class="pipeline-header-meta">
+          <span class="timer-badge" id="pipelineTimer">Elapsed: 00:00</span>
+          <span class="live-pill"><span class="pulse-dot"></span> Distributed Pipeline</span>
+        </div>
+      </div>
+
+      <!-- PROGRESS BAR -->
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="pipelineProgressFill" style="width: 0%;"></div>
+      </div>
+
+      <div class="pipeline-tracker">
+        <!-- Agent 1 -->
+        <div class="agent-step" id="agentCard1">
+          <div class="agent-indicator">
+            <span class="agent-num">01</span>
+            <div class="agent-spinner"></div>
+          </div>
+          <div class="agent-info">
+            <div class="agent-header-row">
+              <div class="agent-title-group">
+                <h4 class="agent-name">Vision & Structural Deconstruction</h4>
+              </div>
+              <div class="agent-actions-group">
+                <button class="btn-retry-step" id="btnRetryStep1" style="display:none;" data-step="1">Retry Step</button>
+                <span class="agent-status-badge badge-waiting">Waiting</span>
+              </div>
+            </div>
+            <p class="agent-role">Vision Model • Deconstructs walls, piers, beams, decks, screws, bolts & welds</p>
+            <div class="agent-log" id="agentLog1">Pending upload...</div>
+          </div>
+        </div>
+
+        <!-- Agent 2 -->
+        <div class="agent-step" id="agentCard2">
+          <div class="agent-indicator">
+            <span class="agent-num">02</span>
+            <div class="agent-spinner"></div>
+          </div>
+          <div class="agent-info">
+            <div class="agent-header-row">
+              <div class="agent-title-group">
+                <h4 class="agent-name">Real-World Scenario & Environmental Loads</h4>
+              </div>
+              <div class="agent-actions-group">
+                <button class="btn-retry-step" id="btnRetryStep2" style="display:none;" data-step="2">Retry Step</button>
+                <span class="agent-status-badge badge-waiting">Waiting</span>
+              </div>
+            </div>
+            <p class="agent-role">Reasoning Model • Dead, live traffic, wind pressure, seismic, scour & thermal loads</p>
+            <div class="agent-log" id="agentLog2">Awaiting structural deconstruction...</div>
+          </div>
+        </div>
+
+        <!-- Agent 3 -->
+        <div class="agent-step" id="agentCard3">
+          <div class="agent-indicator">
+            <span class="agent-num">03</span>
+            <div class="agent-spinner"></div>
+          </div>
+          <div class="agent-info">
+            <div class="agent-header-row">
+              <div class="agent-title-group">
+                <h4 class="agent-name">Structural Integrity, Gaps & Failure Analysis</h4>
+              </div>
+              <div class="agent-actions-group">
+                <button class="btn-retry-step" id="btnRetryStep3" style="display:none;" data-step="3">Retry Step</button>
+                <span class="agent-status-badge badge-waiting">Waiting</span>
+              </div>
+            </div>
+            <p class="agent-role">Reasoning Model • Yielding, buckling, shear, sustainability & design gap detection</p>
+            <div class="agent-log" id="agentLog3">Awaiting load cases...</div>
+          </div>
+        </div>
+
+        <!-- Agent 4 -->
+        <div class="agent-step" id="agentCard4">
+          <div class="agent-indicator">
+            <span class="agent-num">04</span>
+            <div class="agent-spinner"></div>
+          </div>
+          <div class="agent-info">
+            <div class="agent-header-row">
+              <div class="agent-title-group">
+                <h4 class="agent-name">Visual Failure Highlighting & Damage Generator</h4>
+              </div>
+              <div class="agent-actions-group">
+                <button class="btn-retry-step" id="btnRetryStep4" style="display:none;" data-step="4">Retry Step</button>
+                <span class="agent-status-badge badge-waiting">Waiting</span>
+              </div>
+            </div>
+            <p class="agent-role">SVG/Canvas Heatmaps & Vector Engine • Highlights exact failure zones on original drawing</p>
+            <div class="agent-log" id="agentLog4">Awaiting failure coordinates...</div>
+          </div>
+        </div>
+
+        <!-- Agent 5 -->
+        <div class="agent-step" id="agentCard5">
+          <div class="agent-indicator">
+            <span class="agent-num">05</span>
+            <div class="agent-spinner"></div>
+          </div>
+          <div class="agent-info">
+            <div class="agent-header-row">
+              <div class="agent-title-group">
+                <h4 class="agent-name">Design Optimization & Remediation Solutions</h4>
+              </div>
+              <div class="agent-actions-group">
+                <button class="btn-retry-step" id="btnRetryStep5" style="display:none;" data-step="5">Retry Step</button>
+                <span class="agent-status-badge badge-waiting">Waiting</span>
+              </div>
+            </div>
+            <p class="agent-role">Reasoning Model • Section resizes, stiffeners, fastener upgrades & material fixes</p>
+            <div class="agent-log" id="agentLog5">Awaiting failure audit...</div>
+          </div>
+        </div>
+
+        <!-- Agent 6 -->
+        <div class="agent-step" id="agentCard6">
+          <div class="agent-indicator">
+            <span class="agent-num">06</span>
+            <div class="agent-spinner"></div>
+          </div>
+          <div class="agent-info">
+            <div class="agent-header-row">
+              <div class="agent-title-group">
+                <h4 class="agent-name">Independent Verification & Master Report</h4>
+              </div>
+              <div class="agent-actions-group">
+                <button class="btn-retry-step" id="btnRetryStep6" style="display:none;" data-step="6">Retry Step</button>
+                <span class="agent-status-badge badge-waiting">Waiting</span>
+              </div>
+            </div>
+            <p class="agent-role">Reasoning Model • Physical sanity check, unit audit & executive sign-off</p>
+            <div class="agent-log" id="agentLog6">Awaiting all agent syntheses...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPREHENSIVE RESULTS DASHBOARD -->
+    <section class="results-section" id="resultsSection" style="display: none;">
+      <!-- DEMO RESULT NOTICE (Visible in Demo mode) -->
+      <div id="demoNoticeBanner" class="demo-notice-banner" style="display: none;">
+        <span>⚡ <strong>Pre-recorded demo result:</strong> River Crossing Bridge Blueprint benchmark dataset.</span>
+      </div>
+
+      <!-- EXECUTIVE VERDICT BANNER -->
+      <div class="verdict-banner" id="verdictBanner">
+        <div class="verdict-main">
+          <div class="verdict-badge" id="verdictBadge">EVALUATING</div>
+          <div class="verdict-text-block">
+            <h3 class="verdict-headline" id="verdictHeadline">Analysis Completed</h3>
+            <p class="verdict-summary" id="verdictSummary">Summary loading...</p>
+          </div>
+        </div>
+        <div class="verdict-stats">
+          <div class="stat-card">
+            <span class="stat-label">Lowest Factor of Safety <span class="ai-tag">AI Estimate</span></span>
+            <span class="stat-value" id="statFoS">--</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Design Gaps Detected</span>
+            <span class="stat-value" id="statGaps">--</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Failure Regions</span>
+            <span class="stat-value" id="statFailures">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISUAL FAILURE INSPECTOR (CORE USER REQUIREMENT) -->
+      <div class="card visual-inspector-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Visual Failure Inspector & Damage Localization</h3>
+            <p class="card-sub">Exact failure zones highlighted over your uploaded design schematic</p>
+          </div>
+          <div class="inspector-controls">
+            <button class="btn-toggle active" data-mode="overlay">Annotated Overlay</button>
+            <button class="btn-toggle" data-mode="original">Original Drawing</button>
+            <button class="btn-toggle" data-mode="damage">Damage Simulation</button>
+            <button class="btn-toggle" data-mode="optimized">Optimized Design</button>
+            <button class="btn-toggle" data-mode="slider">Before / After</button>
+          </div>
+        </div>
+
+        <div class="inspector-grid">
+          <div class="viewport-box" id="viewportBox">
+            <div class="viewport-stage" id="viewportStage">
+              <!-- CANVAS WRAPPER (Exact rendered image dimensions) -->
+              <div class="viewport-canvas-wrapper" id="canvasWrapper">
+                <!-- BASE DRAWING -->
+                <img id="inspectorOriginalImg" class="base-image" src="" alt="Uploaded Schematic">
+                
+                <!-- PINS & BOXES OVERLAY (Constant-pixel markers, percentage positioning) -->
+                <div id="inspectorPinsOverlay" class="pins-overlay-layer"></div>
+
+                <!-- LEGACY SVG OVERLAY (Maintained for backward compatibility) -->
+                <div id="inspectorSvgOverlay" class="svg-overlay-layer" style="display: none;"></div>
+
+                <!-- DAMAGE SIMULATION IMAGE -->
+                <img id="inspectorDamageImg" class="sim-image-layer" src="" alt="AI Damage Simulation" style="display: none;">
+
+                <!-- OPTIMIZED DESIGN IMAGE -->
+                <img id="inspectorOptimizedImg" class="sim-image-layer" src="" alt="Optimized Design" style="display: none;">
+
+                <!-- BEFORE / AFTER COMPARISON SLIDER -->
+                <div id="beforeAfterContainer" class="before-after-container" style="display: none;">
+                  <div class="ba-layer ba-before">
+                    <img id="baBeforeImg" src="" alt="Original Drawing">
+                  </div>
+                  <div class="ba-layer ba-after" id="baAfterLayer">
+                    <img id="baAfterImg" src="" alt="Optimized Design">
+                  </div>
+                  <input type="range" min="0" max="100" value="50" class="ba-slider" id="baSlider" aria-label="Before/After Split Slider">
+                  <div class="ba-divider" id="baDivider"></div>
+                </div>
+
+                <!-- LOADING SKELETON -->
+                <div id="inspectorSkeleton" class="inspector-skeleton" style="display: none;">
+                  <div class="skeleton-spinner"></div>
+                  <span>Rendering simulation graphic...</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- VIEWPORT FOOTER TOOLBAR -->
+            <div class="viewport-toolbar">
+              <div class="toolbar-left">
+                <span class="provider-pill" id="inspectorProviderBadge">Provider: SVG Engine</span>
+                <span class="ai-label-pill">Illustrative Graphic</span>
+              </div>
+              <div class="toolbar-right">
+                <button id="btnRegenerateImage" class="btn btn-sm btn-secondary" title="Regenerate simulation image">
+                  ↻ Regenerate
+                </button>
+                <button id="btnDownloadImage" class="btn btn-sm btn-outline" title="Download current inspector view">
+                  ↓ Download View
+                </button>
+                <button id="btnZoomImage" class="btn btn-sm btn-secondary" title="Open in Lightbox">
+                  🔍 Lightbox
+                </button>
+              </div>
+            </div>
+
+            <!-- VIEWPORT LEGEND -->
+            <div class="viewport-legend">
+              <span class="legend-item"><span class="legend-dot dot-critical"></span> Critical Failure (FoS &lt; 1.0)</span>
+              <span class="legend-item"><span class="legend-dot dot-high"></span> High Stress (FoS 1.0 - 1.5)</span>
+              <span class="legend-item"><span class="legend-dot dot-moderate"></span> Moderate Warning</span>
+              <span class="legend-item"><span class="legend-dot dot-low"></span> Low / Acceptable</span>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE CALLOUT SIDEBAR -->
+          <div class="callout-sidebar">
+            <h4 class="callout-sidebar-title">Identified Failure Zones</h4>
+            <div class="callouts-list" id="calloutsList"></div>
+
+            <!-- LOW SEVERITY COLLAPSED SECTION -->
+            <details class="low-severity-section" id="lowSeveritySection" style="display: none;">
+              <summary>Checked: Acceptable / Low Risk (<span id="lowSeverityCount">0</span> items)</summary>
+              <div class="callouts-list-low" id="lowCalloutsList"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABBED DEEP-DIVE PANELS -->
+      <div class="card tabs-card">
+        <div class="tabs-header">
+          <button class="tab-btn active" data-tab="tab-deconstruction">
+            <span class="tab-icon">🔍</span> 1. Structural Deconstruction
+          </button>
+          <button class="tab-btn" data-tab="tab-scenarios">
+            <span class="tab-icon">🌪️</span> 2. Real-World Scenarios
+          </button>
+          <button class="tab-btn" data-tab="tab-integrity">
+            <span class="tab-icon">⚖️</span> 3. Integrity & Gaps
+          </button>
+          <button class="tab-btn" data-tab="tab-optimization">
+            <span class="tab-icon">🛠️</span> 4. Design Optimization
+          </button>
+          <button class="tab-btn" data-tab="tab-report">
+            <span class="tab-icon">📋</span> 5. Master Engineering Report
+          </button>
+        </div>
+
+        <!-- TAB 1: DECONSTRUCTION -->
+        <div class="tab-pane active" id="tab-deconstruction">
+          <div class="tab-content-header">
+            <h4>Forensic Breakdown of Structural Members & Fasteners</h4>
+            <p>Every wall, pier, girder, deck, plate, screw, bolt, and weld identified by Agent 1.</p>
+          </div>
+          <div class="meta-tags-row" id="deconstructionMeta"></div>
+          
+          <h5 class="section-subtitle">Cataloged Structural Members</h5>
+          <div class="table-responsive">
+            <table class="data-table" id="tableElements">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Component / Member</th>
+                  <th>Category</th>
+                  <th>Dimensions & Thickness</th>
+                  <th>Material</th>
+                  <th>Structural Role</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <h5 class="section-subtitle" style="margin-top: 24px;">Fasteners, Bolts, Bearings & Welds</h5>
+          <div class="table-responsive">
+            <table class="data-table" id="tableFasteners">
+              <thead>
+                <tr>
+                  <th>Connection / Fastener</th>
+                  <th>Location</th>
+                  <th>Quantity / Length</th>
+                  <th>Specifications</th>
+                  <th>Fixity</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- MISSING FIELD: ASSEMBLY HIERARCHY -->
+          <h5 class="section-subtitle" style="margin-top: 24px;">Assembly Hierarchy & Joint Interfaces</h5>
+          <div class="table-responsive">
+            <table class="data-table" id="tableAssemblyHierarchy">
+              <thead>
+                <tr>
+                  <th>Joint / Interface</th>
+                  <th>Members Joined</th>
+                  <th>Connection Method</th>
+                  <th>Load Transfer Path</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- MISSING FIELD: DETECTED ANNOTATIONS -->
+          <h5 class="section-subtitle" style="margin-top: 24px;">Extracted Blueprint Annotations</h5>
+          <div class="annotations-box" id="detectedAnnotationsBox"></div>
+        </div>
+
+        <!-- TAB 2: SCENARIOS -->
+        <div class="tab-pane" id="tab-scenarios">
+          <div class="tab-content-header">
+            <h4>Operational Loading & Environmental Exposure Profile</h4>
+            <p>Agent 2 load combinations, wind pressure, seismic base shear, scour, and thermal gradients.</p>
+          </div>
+          <div class="env-cards-grid" id="envCardsGrid"></div>
+
+          <h5 class="section-subtitle" style="margin-top: 24px;">Formulated Load Scenarios</h5>
+          <div class="load-cases-grid" id="loadCasesGrid"></div>
+
+          <!-- MISSING FIELD: GOVERNING CRITERIA -->
+          <h5 class="section-subtitle" style="margin-top: 24px;">Governing Design Codes & Criteria</h5>
+          <div class="criteria-list-box" id="governingCriteriaBox"></div>
+        </div>
+
+        <!-- TAB 3: INTEGRITY & GAPS -->
+        <div class="tab-pane" id="tab-integrity">
+          <div class="tab-content-header">
+            <h4>Structural Mechanics, Sustainability Audit & Gap Analysis</h4>
+            <p>Evaluated failure modes, missing elements, and environmental degradation risks.</p>
+          </div>
+
+          <div class="gaps-alert-box">
+            <h5 class="gaps-title">Critical Design Gaps: What is Missing & Where to Fill</h5>
+            <div class="gaps-list" id="gapsList"></div>
+          </div>
+
+          <h5 class="section-subtitle" style="margin-top: 24px;">Evaluated Failure Modes</h5>
+          <div class="table-responsive">
+            <table class="data-table" id="tableFailureModes">
+              <thead>
+                <tr>
+                  <th>Failure Mode</th>
+                  <th>Affected Component</th>
+                  <th>Calculated Stress vs Limit</th>
+                  <th>Factor of Safety</th>
+                  <th>Severity</th>
+                  <th>Failure Mechanics</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <h5 class="section-subtitle" style="margin-top: 24px;">Sustainability & Long-Term Durability</h5>
+          <div class="sustainability-box" id="sustainabilityBox"></div>
+
+          <!-- MISSING FIELD: DURABILITY RECOMMENDATIONS -->
+          <h5 class="section-subtitle" style="margin-top: 24px;">Durability & Life-Cycle Recommendations</h5>
+          <ul class="durability-list" id="durabilityRecsList"></ul>
+        </div>
+
+        <!-- TAB 4: OPTIMIZATION -->
+        <div class="tab-pane" id="tab-optimization">
+          <div class="tab-content-header">
+            <h4>Actionable Engineering Remediations & Design Fixes</h4>
+            <p>Dimensional resizes, reinforcement additions, fastener upgrades, and material options.</p>
+          </div>
+
+          <!-- MISSING FIELD: PREDICTED PERFORMANCE AFTER OPTIMIZATION -->
+          <div class="opt-performance-banner" id="optPerformanceBanner"></div>
+
+          <h5 class="section-subtitle" style="margin-top: 20px;">Remediation Roadmap</h5>
+          <div class="remediation-cards" id="remediationCards"></div>
+
+          <h5 class="section-subtitle" style="margin-top: 24px;">Material Substitution Alternatives</h5>
+          <div class="table-responsive">
+            <table class="data-table" id="tableMaterials">
+              <thead>
+                <tr>
+                  <th>Option</th>
+                  <th>Material Name</th>
+                  <th>Yield Strength</th>
+                  <th>Durability & Corrosion</th>
+                  <th>Relative Cost</th>
+                  <th>Recommendation</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 5: MASTER REPORT -->
+        <div class="tab-pane" id="tab-report">
+          <div class="report-toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-secondary" onclick="window.print()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                  <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                Print / Save PDF
+              </button>
+              <button id="btnDownloadJson" class="btn btn-outline">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download JSON
+              </button>
+            </div>
+            <button class="btn btn-primary" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+              Analyze Another Design
+            </button>
+          </div>
+
+          <div class="report-document" id="reportDocument"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RUN HISTORY DRAWER -->
+  <div class="drawer-backdrop" id="historyDrawerBackdrop" style="display: none;">
+    <aside class="drawer-panel" id="historyDrawer">
+      <div class="drawer-header">
+        <h3 class="drawer-title">Run History</h3>
+        <button class="btn-close-modal" id="btnCloseHistory">✕</button>
+      </div>
+      <div class="drawer-body">
+        <p class="drawer-hint">Select a previous run to inspect results without re-running:</p>
+        <div class="history-list" id="historyList">
+          <div class="text-muted" style="padding: 16px;">Loading history...</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="lightboxModal" style="display: none;">
+    <div class="lightbox-content">
+      <button class="btn-close-modal lightbox-close" id="btnCloseLightbox">✕</button>
+      <div class="lightbox-stage" id="lightboxStage">
+        <div class="lightbox-img-wrapper" id="lightboxWrapper">
+          <img id="lightboxImg" src="" alt="Full view diagram">
+          <div id="lightboxPinsOverlay" class="pins-overlay-layer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL: PER-AGENT API KEYS & TEST KEYS -->
+  <div class="modal-backdrop" id="settingsModal" style="display: none;">
+    <div class="modal-card" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3 class="modal-title">API Keys & Model Configuration</h3>
+        <button class="btn-close-modal" id="btnCloseSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Distribute workload across dedicated Groq API keys to eliminate rate limits. You can test your keys live before running.
+        </p>
+
+        <!-- ACTIVE MODELS INFO -->
+        <div class="model-info-box" id="settingsModelInfo">
+          <div class="model-info-row">
+            <span>Vision Model:</span> <code id="modelVisionTag">qwen/qwen3.8-27b</code>
+          </div>
+          <div class="model-info-row">
+            <span>Reasoning Model:</span> <code id="modelReasoningTag">openai/gpt-oss-120b</code>
+          </div>
+        </div>
+
+        <!-- MODAL TABS -->
+        <div class="modal-tabs">
+          <button class="modal-tab-btn active" data-modaltab="tab-key-pool">⚡ Batch Key Pool</button>
+          <button class="modal-tab-btn" data-modaltab="tab-per-agent">🎯 Dedicated Key per Agent</button>
+        </div>
+
+        <!-- TAB A: BATCH KEY POOL -->
+        <div class="modal-tab-pane active" id="tab-key-pool">
+          <div class="form-group" style="margin-top: 14px;">
+            <label for="inputKeyPool">Paste Multiple Groq API Keys (One per line or comma-separated)</label>
+            <textarea id="inputKeyPool" class="form-control font-mono" rows="5" placeholder="gsk_key_1...&#10;gsk_key_2...&#10;gsk_key_3..."></textarea>
+            <small class="form-hint">Round-robin pool distributed across agents 1 to 6.</small>
+          </div>
+          <div class="form-group">
+            <label for="inputGroqKey">Default / Fallback Key</label>
+            <input type="password" id="inputGroqKey" class="form-control font-mono" placeholder="gsk_xxxxxxxxxxxxxxxxxxxxxxxx">
+          </div>
+        </div>
+
+        <!-- TAB B: DEDICATED PER-AGENT KEYS -->
+        <div class="modal-tab-pane" id="tab-per-agent">
+          <div class="keys-grid">
+            <div class="form-group">
+              <label for="keyAgent1">Agent 1: Vision Deconstruction</label>
+              <input type="password" id="keyAgent1" class="form-control font-mono" placeholder="gsk_key_1">
+              <small class="form-hint">Model: <code>Vision Primary</code></small>
+            </div>
+            <div class="form-group">
+              <label for="keyAgent2">Agent 2: Scenarios & Loads</label>
+              <input type="password" id="keyAgent2" class="form-control font-mono" placeholder="gsk_key_2">
+              <small class="form-hint">Model: <code>Reasoning Primary</code></small>
+            </div>
+            <div class="form-group">
+              <label for="keyAgent3">Agent 3: Structural & Gaps</label>
+              <input type="password" id="keyAgent3" class="form-control font-mono" placeholder="gsk_key_3">
+              <small class="form-hint">Model: <code>Reasoning Primary</code></small>
+            </div>
+            <div class="form-group">
+              <label for="keyAgent4">Agent 4: Visual Highlighting</label>
+              <input type="password" id="keyAgent4" class="form-control font-mono" placeholder="Internal / Not Required">
+              <small class="form-hint">Engine: SVG/Canvas Simulation</small>
+            </div>
+            <div class="form-group">
+              <label for="keyAgent5">Agent 5: Optimization & Fixes</label>
+              <input type="password" id="keyAgent5" class="form-control font-mono" placeholder="gsk_key_5">
+              <small class="form-hint">Model: <code>Reasoning Primary</code></small>
+            </div>
+            <div class="form-group">
+              <label for="keyAgent6">Agent 6: Verification & Report</label>
+              <input type="password" id="keyAgent6" class="form-control font-mono" placeholder="gsk_key_6">
+              <small class="form-hint">Model: <code>Reasoning Primary</code></small>
+            </div>
+          </div>
+        </div>
+
+        <!-- KEY TEST RESULTS CONTAINER -->
+        <div id="keyTestResults" class="key-test-results" style="display: none;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnTestKeys" class="btn btn-secondary">Test Configured Keys</button>
+        <button id="btnSaveSettings" class="btn btn-primary">Save API Keys</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,522 @@
+{
+  "componentName": "River Crossing Bridge Blueprint",
+  "systemType": "Civil Structure / Bridge / Truss",
+  "imagePath": "public/demo/river-crossing-bridge.png",
+  "isDemo": true,
+  "success": true,
+  "agents": {
+    "vision": {
+      "system_type": "Multi-Span Prestressed Concrete Box Girder & Truss Bridge",
+      "component_name": "River Crossing Bridge Blueprint",
+      "overall_dimensions": {
+        "length": "120 m total span (3 x 40m bays)",
+        "width": "14.5 m deck width (2 traffic lanes + pedestrian walkway)",
+        "height": "18.2 m clearance above mean river waterline",
+        "notes": "Includes reinforced concrete central piers, dual abutments, and overhead steel stiffening truss"
+      },
+      "structural_elements": [
+        {
+          "id": "elem-1",
+          "name": "Central Reinforced Concrete Pier P1",
+          "category": "Pier / Substructure",
+          "quantity": "2 units",
+          "dimensions": "1800 mm dia. column with 2400x12000 mm capping beam",
+          "material": "Grade C35/45 Reinforced Concrete (fck = 35 MPa)",
+          "role": "Transfers superstructure dead load and dynamic vehicular live load to deep riverbed pile cap"
+        },
+        {
+          "id": "elem-2",
+          "name": "Superstructure Longitudinal Box Girders",
+          "category": "Beam / Superstructure",
+          "quantity": "4 continuous runs",
+          "dimensions": "Depth 2100 mm, web thickness 350 mm, bottom flange 500 mm",
+          "material": "High-Strength Structural Steel S355JR (fy = 355 MPa)",
+          "role": "Primary flexural bending resistance across 40m spans under traffic loads"
+        },
+        {
+          "id": "elem-3",
+          "name": "Deck Slab & Wearing Surface",
+          "category": "Slab",
+          "quantity": "1 continuous deck",
+          "dimensions": "250 mm reinforced concrete deck slab + 65 mm asphaltic overlay",
+          "material": "Grade C40/50 Concrete with epoxy coated rebars",
+          "role": "Distributes wheel point loads to longitudinal girders and transverse diaphragms"
+        },
+        {
+          "id": "elem-4",
+          "name": "Transverse Diaphragms & Wind Bracing",
+          "category": "Truss / Bracing",
+          "quantity": "12 cross-frames",
+          "dimensions": "L150x150x12 mm angle profiles in X-configuration",
+          "material": "Structural Steel S275JR",
+          "role": "Transfers lateral wind loads and prevents lateral-torsional buckling of main girders"
+        },
+        {
+          "id": "elem-5",
+          "name": "Riverbed Pile Foundation Footings",
+          "category": "Foundation",
+          "quantity": "2 pile groups (8 x 1000 mm bored cast-in-situ piles each)",
+          "dimensions": "Pile cap 8.0 m x 6.0 m x 2.2 m depth",
+          "material": "Grade C30/37 Sulfate-Resistant Portland Cement Concrete",
+          "role": "Anchors bridge against scour undermining, lateral hydrodynamic flow forces, and gravity loads"
+        }
+      ],
+      "fasteners_and_connections": [
+        {
+          "id": "fast-1",
+          "type": "Elastomeric Bearing Pads (Reinforced Neoprene)",
+          "location": "Pier P1 & P2 Capping Beam Bearing Shelves",
+          "quantity_or_length": "8 bearing pads (400x500x70 mm)",
+          "specifications": "Shore A durometer 60 with internal steel shims, rated 2500 kN vertical capacity",
+          "fixity": "Expansion / Guided Sliding"
+        },
+        {
+          "id": "fast-2",
+          "type": "High-Strength Structural Bolts M24 Grade 10.9",
+          "location": "Girder Splice Plates and Diaphragm Gusset Connections",
+          "quantity_or_length": "384 bolts total (16 per splice plate)",
+          "specifications": "Preloaded slip-critical friction bolts, Dacromet anti-corrosion coating",
+          "fixity": "Fixed / Moment Resisting"
+        },
+        {
+          "id": "fast-3",
+          "type": "Full Penetration Groove & Fillet Welds",
+          "location": "Box Girder Flange-to-Web Joints",
+          "quantity_or_length": "480 linear meters continuous 12 mm throat",
+          "specifications": "Submerged Arc Welded (SAW) conforming to AWS D1.5 Bridge Welding Code",
+          "fixity": "Rigid / Fully Restrained"
+        }
+      ],
+      "assembly_hierarchy": [
+        {
+          "joint_name": "Deck Slab to Box Girder Shear Interface",
+          "members_joined": ["Deck Slab", "Box Girder Top Flange"],
+          "connection_method": "Headed shear studs (19 mm dia. @ 150 mm pitch) cast into deck concrete",
+          "load_transfer_path": "Ensures composite T-beam bending behavior; horizontal shear transferred from deck to steel girder"
+        },
+        {
+          "joint_name": "Girder to Pier Cap Bearing Seat",
+          "members_joined": ["Longitudinal Box Girders", "Central Pier Cap"],
+          "connection_method": "Elastomeric bearing pads with seismic keeper blocks and dowel pins",
+          "load_transfer_path": "Transfers vertical reaction forces; permits longitudinal thermal expansion; keeper blocks resist transverse wind/seismic shear"
+        }
+      ],
+      "detected_annotations": [
+        "Span length marked 40.00 m between pier centerlines",
+        "Clearance height 18.2 m HWL (High Water Level)",
+        "Expansion joint gap specified at 65 mm nominal @ 20°C",
+        "Rip-rap scour protection indicated at pier base EL -4.50 m"
+      ],
+      "geometric_complexity_rating": "High",
+      "deconstruction_summary": "Three-span continuous composite box girder highway bridge with steel cross-bracing, dual concrete central piers on deep bored pile foundations, and elastomeric expansion bearings."
+    },
+    "scenarios": {
+      "environmental_profile": {
+        "intended_environment": "River Valley Riparian Zone with High Seasonal Current & Freeze-Thaw",
+        "temperature_range": {
+          "min_celsius": -22,
+          "max_celsius": 42,
+          "solar_peak_surface_temp": "+62°C under direct solar noon radiation",
+          "thermal_expansion_gradient": "ΔT = 64°C, yielding axial expansion ΔL = 92.2 mm across 120m steel framing"
+        },
+        "corrosion_category": "ISO 12944 C4 High (Aggressive humid river basin with de-icing salt wash-off)",
+        "humidity_and_weather": "90% relative humidity, 3.8 m/s peak monsoon river current velocity, annual freeze-thaw cycles (approx 45 freeze cycles/year), UV solar degradation on bearing elastomers."
+      },
+      "load_cases": [
+        {
+          "case_id": "LC-1",
+          "name": "Standard Operational Service Load",
+          "type": "Dead Load (G) + Full Highway Live Load (HL-93 / Eurocode LM1)",
+          "primary_load_values": "Self-weight 48 kN/m + Tandem 2x110 kN axles + 9.3 kN/m lane load",
+          "duration_and_cycles": "Continuous permanent dead load + 2.5 million heavy axle cycles/year",
+          "description": "Baseline daily traffic operation under normal ambient temperature (15°C) without wind gusts."
+        },
+        {
+          "case_id": "LC-2",
+          "name": "Peak Environmental Storm & Thermal Extreme",
+          "type": "Dead + Partial Live + Lateral Wind Pressure + Thermal Contraction",
+          "primary_load_values": "Wind pressure qw = 1.65 kN/m² (140 km/h gusts) + ΔT = -22°C severe freeze",
+          "duration_and_cycles": "50-year storm recurrence event; 6-12 hour continuous gust duration",
+          "description": "Simultaneous lateral wind shear, uplift suction on deck cantilever, and maximum contraction pulling on expansion bearings."
+        },
+        {
+          "case_id": "LC-3",
+          "name": "Monsoon Flood Hydrodynamic Drag & Scour",
+          "type": "Dead + High Water Level Drag + 4.2m Pier Scour Depth",
+          "primary_load_values": "Water drag force Fd = 320 kN per pier + 4.2 m soil removal around pile cap",
+          "duration_and_cycles": "100-year flood peak; 72-hour sustained hydrodynamic discharge",
+          "description": "Scour undermines upper soil friction on pile group while river current exerts overturning lateral moment."
+        },
+        {
+          "case_id": "LC-4",
+          "name": "Accidental Vehicle Collision & 1.5x Overload",
+          "type": "Abnormal Heavy Transport (1.5x Design Tandem) + Barrier Impact",
+          "primary_load_values": "Heavy transport tandem 330 kN + 600 kN parapet crash impact",
+          "duration_and_cycles": "Transient shock impulse (0.15 s impact)",
+          "description": "Extreme permitting overload traversing center span combined with simultaneous barrier impact."
+        }
+      ],
+      "governing_design_criteria": [
+        "AASHTO LRFD Bridge Design Specifications (Strength I & Extreme Event II)",
+        "Eurocode 1 (Actions on Structures - Part 1-4 Wind, Part 1-5 Thermal)",
+        "ISO 12944 Protective Paint Systems for High Corrosion Category C4",
+        "Serviceability Deflection Limit: Span / 800 = 50.0 mm max allowable mid-span deflection"
+      ],
+      "scenario_summary": "Demanding riparian operating regime characterized by severe thermal movement gradients (92mm ΔL), high river flood scour risks, and heavy cyclic traffic fatigue demands."
+    },
+    "structural": {
+      "structural_health_summary": {
+        "status": "Redesign Required (Critical Deficiencies Identified)",
+        "governing_failure_mode": "Hydrodynamic Pier Scour Undermining & Elastomeric Bearing Shear Tear",
+        "lowest_factor_of_safety": 0.88,
+        "required_factor_of_safety": 1.67,
+        "overall_integrity_rating": "54/100 (High Vulnerability under Flood & Thermal Combinations)"
+      },
+      "failure_modes_analyzed": [
+        {
+          "mode_name": "Pier Scour Foundation Undermining",
+          "component_affected": "Central Pier P1 Pile Cap & Foundation Subsoil",
+          "calculated_stress_or_load": "4.2 m scour depth exceeds 2.5 m rip-rap apron margin",
+          "factor_of_safety": 0.88,
+          "severity": "CRITICAL",
+          "failure_mechanics": "Seasonal flood currents strip unsupported sediment around pile cap, removing lateral soil restraint and inducing eccentric pile bending and settlement."
+        },
+        {
+          "mode_name": "Elastomeric Bearing Thermal Restraint Tear",
+          "component_affected": "Pier P2 Guided Sliding Neoprene Bearing Pads",
+          "calculated_stress_or_load": "Shear strain γ = 1.35 exceeds allowable γ_all = 0.70",
+          "factor_of_safety": 0.94,
+          "severity": "CRITICAL",
+          "failure_mechanics": "Thermal contraction during winter extreme (-22°C) exceeds the horizontal shear travel limit of the 70mm bearing pads, causing internal steel shim delamination."
+        },
+        {
+          "mode_name": "Mid-Span Positive Bending Moment Yield",
+          "component_affected": "Longitudinal Box Girder Bottom Flange (Center Bay)",
+          "calculated_stress_or_load": "Bending stress σ = 295 MPa vs Allowable 320 MPa",
+          "factor_of_safety": 1.18,
+          "severity": "HIGH",
+          "failure_mechanics": "Under 1.5x abnormal heavy transport overload (LC-4), the bottom tensile flange approaches plastic yield, triggering excessive permanent mid-span deflection."
+        },
+        {
+          "mode_name": "Deck Cantilever Punching Shear & Chloride Pitting",
+          "component_affected": "Transverse Overhang Slab at Parapet Connection",
+          "calculated_stress_or_load": "Shear stress τ = 1.42 MPa vs capacity 1.65 MPa",
+          "factor_of_safety": 1.32,
+          "severity": "MODERATE",
+          "failure_mechanics": "Wheel impact on edge barrier combined with de-icing chloride ingress induces localized microcracking and rebar pitting along the drip line."
+        },
+        {
+          "mode_name": "Transverse Cross-Bracing Wind Flutter",
+          "component_affected": "X-Bracing Angle Members L150x150x12",
+          "calculated_stress_or_load": "Euler buckling slenderness λ = 142 (Limit = 120)",
+          "factor_of_safety": 1.45,
+          "severity": "MODERATE",
+          "failure_mechanics": "High-velocity lateral wind gusts cause aerodynamic vortex shedding and minor acoustic vibration along slender bracing members."
+        },
+        {
+          "mode_name": "Abutment Retaining Wall Earth Pressure Stability",
+          "component_affected": "East Abutment Gravity Stem Wall",
+          "calculated_stress_or_load": "Overturning moment 1840 kNm vs restoring moment 4250 kNm",
+          "factor_of_safety": 2.31,
+          "severity": "LOW",
+          "failure_mechanics": "Active backfill soil pressure is safely counteracted by deep heel footing and granular drainage layer."
+        }
+      ],
+      "design_gaps_identified": [
+        {
+          "gap_id": "GAP-1",
+          "severity": "CRITICAL",
+          "title": "Inadequate Pier Scour Protection Apron",
+          "description": "Blueprint specifies shallow 1.2m gravel collar around Pier P1 footing, insufficient for 3.8 m/s monsoon flow velocities.",
+          "where_to_fill": "Install 300mm articulating concrete block mattress or Class IV heavy rip-rap armor extending 6.0 m radial distance around pier perimeter.",
+          "consequence_if_unfilled": "Catastrophic loss of subgrade bearing capacity during 100-year flood event leading to pier tilt or bridge collapse."
+        },
+        {
+          "gap_id": "GAP-2",
+          "severity": "CRITICAL",
+          "title": "Insufficient Thermal Movement Capacity in Bearings",
+          "description": "Nominal 70mm elastomeric pads accommodate only ±35mm movement, whereas 120m continuous steel framing exhibits ±46mm thermal stroke.",
+          "where_to_fill": "Upgrade pier capping beam bearings to multi-directional PTFE stainless steel spherical pot bearings with ±75mm sliding capacity.",
+          "consequence_if_unfilled": "Bearing pad rollover, shear rupture of anchor studs, and unwanted horizontal thrust transfer into concrete pier columns."
+        },
+        {
+          "gap_id": "GAP-3",
+          "severity": "HIGH",
+          "title": "Absence of Transverse Stiffener Ribs at High-Shear Support Zones",
+          "description": "Box girder web plates lack intermediate vertical stiffeners within 3.0 m of the central pier support locations.",
+          "where_to_fill": "Weld 12x150 mm vertical plate stiffeners at 1200 mm centers along the girder webs in negative moment zones.",
+          "consequence_if_unfilled": "Shear web buckling and localized wrinkling under maximum combined dead and heavy vehicle shear."
+        }
+      ],
+      "sustainability_and_durability": {
+        "overall_verdict": "Conditionally Sustainable (Requires Scour Mitigation & Bearing Upgrade)",
+        "lifespan_estimate": "35 years in current configuration; upgradeable to 85+ years with recommended remediations",
+        "corrosion_and_weather_risk": "High splash zone corrosion on steel girders and pier caps from brackish/turbid river current; cathodic protection recommended",
+        "thermal_efficiency_and_bridging": "Expansion joints need modular elastomeric seal systems to prevent moisture leakage onto substructure",
+        "embodied_carbon_and_material_usage": "High structural mass; optimization allows 6% mass reduction via targeted web stiffeners instead of thick solid plates",
+        "durability_recommendations": [
+          "Apply thermally sprayed zinc-aluminum coating (TSA) to lower 3m of steel box girders exposed to river mist",
+          "Incorporate silica fume and silane penetrating sealer into pier cap concrete to resist chloride penetration",
+          "Install automated tilt and displacement health-monitoring sensors on Pier P1 pile cap"
+        ]
+      },
+      "failure_regions_coordinates": [
+        {
+          "id": "FR-1",
+          "title": "Pier P1 Riverbed Scour & Pile Cap Subgrade",
+          "severity": "CRITICAL",
+          "x": 34,
+          "y": 68,
+          "width": 18,
+          "height": 22,
+          "failure_type": "Scour Undermining & Bending Settlement",
+          "description": "Peak current velocity erodes subsoil apron below pile cap EL -4.5m (FoS = 0.88)"
+        },
+        {
+          "id": "FR-2",
+          "title": "Pier P2 Capping Beam Bearing Interface",
+          "severity": "CRITICAL",
+          "x": 62,
+          "y": 52,
+          "width": 14,
+          "height": 16,
+          "failure_type": "Bearing Shear Tear & Thermal Restraint",
+          "description": "Thermal contraction stroke exceeds 70mm elastomeric pad allowable travel (FoS = 0.94)"
+        },
+        {
+          "id": "FR-3",
+          "title": "Center Span Box Girder Bottom Flange",
+          "severity": "HIGH",
+          "x": 44,
+          "y": 38,
+          "width": 20,
+          "height": 15,
+          "failure_type": "Flexural Bending Yield under Overload",
+          "description": "Peak tensile stress approaches yield under 1.5x abnormal transport tandem (FoS = 1.18)"
+        },
+        {
+          "id": "FR-4",
+          "title": "Negative Moment Support Zone Web Plate",
+          "severity": "MODERATE",
+          "x": 31,
+          "y": 36,
+          "width": 12,
+          "height": 14,
+          "failure_type": "Shear Web Buckling Vulnerability",
+          "description": "Unstiffened 350mm web plate vulnerable to diagonal compression shear buckling (FoS = 1.35)"
+        }
+      ],
+      "integrity_verdict_notes": "The bridge geometry is fundamentally sound for static dead load, but exhibits two critical vulnerabilities: substructure foundation scour under 100-year river flood events (FoS 0.88) and elastomeric bearing shear rupture during seasonal thermal extremes (FoS 0.94). Mandatory remediations are required before fabrication."
+    },
+    "highlight": {
+      "original_image_url": "/demo/river-crossing-bridge.png",
+      "ai_simulation_image_url": "/generated/demo_damage.svg",
+      "optimized_image_url": "/generated/demo_optimized.svg",
+      "svg_overlay_markup": "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" style=\"position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;\"><rect x=\"34%\" y=\"68%\" width=\"18%\" height=\"22%\" rx=\"6\" fill=\"rgba(239, 68, 68, 0.35)\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"4 2\"/><rect x=\"62%\" y=\"52%\" width=\"14%\" height=\"16%\" rx=\"6\" fill=\"rgba(239, 68, 68, 0.35)\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"4 2\"/><rect x=\"44%\" y=\"38%\" width=\"20%\" height=\"15%\" rx=\"6\" fill=\"rgba(249, 115, 22, 0.35)\" stroke=\"#f97316\" stroke-width=\"2\" stroke-dasharray=\"4 2\"/><rect x=\"31%\" y=\"36%\" width=\"12%\" height=\"14%\" rx=\"6\" fill=\"rgba(234, 179, 8, 0.35)\" stroke=\"#eab308\" stroke-width=\"2\" stroke-dasharray=\"4 2\"/></svg>",
+      "callouts": [
+        {
+          "index": 1,
+          "title": "Pier P1 Riverbed Scour & Pile Cap Subgrade",
+          "severity": "CRITICAL",
+          "failure_type": "Scour Undermining & Bending Settlement",
+          "description": "Peak current velocity erodes subsoil apron below pile cap EL -4.5m (FoS = 0.88)",
+          "coords": { "x": 34, "y": 68, "w": 18, "h": 22 }
+        },
+        {
+          "index": 2,
+          "title": "Pier P2 Capping Beam Bearing Interface",
+          "severity": "CRITICAL",
+          "failure_type": "Bearing Shear Tear & Thermal Restraint",
+          "description": "Thermal contraction stroke exceeds 70mm elastomeric pad allowable travel (FoS = 0.94)",
+          "coords": { "x": 62, "y": 52, "w": 14, "h": 16 }
+        },
+        {
+          "index": 3,
+          "title": "Center Span Box Girder Bottom Flange",
+          "severity": "HIGH",
+          "failure_type": "Flexural Bending Yield under Overload",
+          "description": "Peak tensile stress approaches yield under 1.5x abnormal transport tandem (FoS = 1.18)",
+          "coords": { "x": 44, "y": 38, "w": 20, "h": 15 }
+        },
+        {
+          "index": 4,
+          "title": "Negative Moment Support Zone Web Plate",
+          "severity": "MODERATE",
+          "failure_type": "Shear Web Buckling Vulnerability",
+          "description": "Unstiffened 350mm web plate vulnerable to diagonal compression shear buckling (FoS = 1.35)",
+          "coords": { "x": 31, "y": 36, "w": 12, "h": 14 }
+        }
+      ],
+      "failure_count": 4,
+      "prompt_used": "engineering failure analysis schematic of River Crossing Bridge Blueprint, Pier P1 Scour failure, Pier P2 Bearing tear, Center Span Bending Yield",
+      "damage_provider": "svg",
+      "optimized_provider": "svg"
+    },
+    "optimization": {
+      "optimization_strategy_summary": "Comprehensive structural remediation plan: upgrade scour apron with articulated concrete mattresses, replace vulnerable elastomeric pads with multi-directional guided pot bearings, and add transverse web stiffeners along high-shear negative moment regions.",
+      "remediation_actions": [
+        {
+          "id": "OPT-1",
+          "target_component_or_gap": "Pier P1 Scour Protection Subgrade (GAP-1)",
+          "action_type": "Substructure Reinforcement",
+          "current_specification": "1.2m nominal loose gravel collar",
+          "recommended_specification": "Class IV Heavy Rip-Rap (D50 = 450 mm) + Geotextile Filter Apron extending 6.0 m radial width",
+          "engineering_justification": "Armors subgrade against 4.5 m/s riverbed scour velocity; eliminates undermining risk down to 100-year flood levels",
+          "fos_improvement": "0.88 -> 2.45",
+          "mass_impact": "+85 tonnes aggregate ballast",
+          "cost_impact": "+3.2% total substructure civil cost"
+        },
+        {
+          "id": "OPT-2",
+          "target_component_or_gap": "Pier P1 & P2 Bearing Shelves (GAP-2)",
+          "action_type": "Bearing Upgrade",
+          "current_specification": "70mm reinforced elastomeric neoprene pads (±35mm movement)",
+          "recommended_specification": "Multi-Directional PTFE Pot Bearings with stainless steel sliding plates (±80mm longitudinal stroke)",
+          "engineering_justification": "Accommodates full 92mm seasonal thermal expansion gradient without shear overload or thrust transfer",
+          "fos_improvement": "0.94 -> 2.60",
+          "mass_impact": "Negligible (< 0.2 tonnes)",
+          "cost_impact": "+1.8% bearing hardware cost"
+        },
+        {
+          "id": "OPT-3",
+          "target_component_or_gap": "Box Girder Negative Moment Webs (GAP-3)",
+          "action_type": "Stiffener Addition",
+          "current_specification": "Unstiffened 350 mm steel web plates",
+          "recommended_specification": "Add 12x150 mm vertical plate stiffeners @ 1200 mm pitch within 4m of pier centers",
+          "engineering_justification": "Increases elastic critical shear buckling stress by 78%, preventing diagonal tension field failure",
+          "fos_improvement": "1.35 -> 2.15",
+          "mass_impact": "+1.4% steel mass",
+          "cost_impact": "+0.9% fabrication welding cost"
+        },
+        {
+          "id": "OPT-4",
+          "target_component_or_gap": "Center Span Bottom Flange (FR-3)",
+          "action_type": "Section Dimension Adjustment",
+          "current_specification": "Bottom flange thickness 25 mm Structural Steel S355",
+          "recommended_specification": "Increase bottom flange thickness to 32 mm across center 16 m of middle span",
+          "engineering_justification": "Reduces peak extreme fiber tensile stress from 295 MPa to 228 MPa under 1.5x overload",
+          "fos_improvement": "1.18 -> 1.85",
+          "mass_impact": "+2.8 tonnes steel plate",
+          "cost_impact": "+1.5% material cost"
+        }
+      ],
+      "material_comparison_table": [
+        {
+          "option_name": "Current Baseline",
+          "material": "Structural Steel S355JR + Concrete C35/45",
+          "yield_strength": "Steel fy = 355 MPa, Concrete fck = 35 MPa",
+          "ultimate_strength": "Steel fu = 510 MPa, Concrete fcu = 45 MPa",
+          "durability_and_corrosion": "Moderate; susceptible to splash zone chloride pitting without maintenance",
+          "cost_index": "1.00 (Baseline)",
+          "recommendation": "Acceptable with upgraded protective coatings"
+        },
+        {
+          "option_name": "Alternative 1 (Weathering Steel)",
+          "material": "Atmospheric Corrosion Resistant Weathering Steel ASTM A588 / S355J2W",
+          "yield_strength": "Steel fy = 355 MPa",
+          "ultimate_strength": "Steel fu = 520 MPa",
+          "durability_and_corrosion": "Excellent self-healing protective patina; eliminates repainting cycle",
+          "cost_index": "1.12 (+12% initial material cost)",
+          "recommendation": "Highly Recommended for riparian environments"
+        },
+        {
+          "option_name": "Alternative 2 (High-Performance Concrete Substructure)",
+          "material": "Grade C50/60 Microsilica Fly-Ash Concrete for Substructure",
+          "yield_strength": "Concrete fck = 50 MPa",
+          "ultimate_strength": "Concrete fcu = 60 MPa",
+          "durability_and_corrosion": "Extremely low permeability, water absorption < 1.5%, superior freeze-thaw endurance",
+          "cost_index": "1.08 (+8% concrete mix cost)",
+          "recommendation": "Recommended for Pier P1 and P2 river columns"
+        }
+      ],
+      "predicted_performance_after_optimization": {
+        "projected_overall_fos": 1.85,
+        "deflection_reduction_percent": "38% reduction in center span live load deflection",
+        "fatigue_life_extension": "Design life extended from 35 years to > 85 years",
+        "compliance_status": "Fully compliant with AASHTO LRFD Strength I & Eurocode EN 1993-2"
+      }
+    },
+    "report": {
+      "executive_verdict": {
+        "status": "CONDITIONAL",
+        "status_color": "amber",
+        "overall_factor_of_safety": 0.88,
+        "required_factor_of_safety": 1.67,
+        "headline": "Conditional Approval Pending Scour Armor & Bearing Hardware Upgrades",
+        "summary": "The multi-agent simulation determined that while the primary superstructure bridge framing is geometrically adequate, severe vulnerability exists at the foundation subgrade (scour FoS 0.88) and pier expansion bearing pads (thermal shear FoS 0.94). With the implementation of the 4 specified design remediations, projected overall Factor of Safety rises to 1.85."
+      },
+      "verification_audit": [
+        {
+          "check_name": "Dimensional & Unit Consistency",
+          "status": "Verified",
+          "details": "All spans (40m), thicknesses (25-32mm), loads (kN, kNm) and stresses (MPa) cross-checked and dimensionally consistent across all 6 agents."
+        },
+        {
+          "check_name": "Static & Dynamic Equilibrium",
+          "status": "Verified",
+          "details": "Global vertical reactions (18,400 kN) match total dead and live service load schedules. Transverse wind overturning moments balance within 4% margin."
+        },
+        {
+          "check_name": "Thermal Gradient Mechanics",
+          "status": "Verified",
+          "details": "Calculated thermal stroke (ΔL = 92.2 mm across ΔT = 64°C) conforms precisely to coefficient of thermal expansion α = 12 x 10^-6 /°C."
+        },
+        {
+          "check_name": "Foundation Scour Vulnerability",
+          "status": "Warning",
+          "details": "Pier P1 current configuration fails 100-year flood scour criterion without mandatory rip-rap armor mattress."
+        }
+      ],
+      "critical_risks_and_gaps_summary": [
+        {
+          "rank": 1,
+          "risk_title": "Pier P1 Riverbed Scour Undermining",
+          "severity": "CRITICAL",
+          "location": "Pier P1 Pile Cap & Subgrade Apron",
+          "remedy": "Install Class IV rip-rap armor apron (6m radial width) with non-woven geotextile underlayment"
+        },
+        {
+          "rank": 2,
+          "risk_title": "Bearing Pad Thermal Shear Rupture",
+          "severity": "CRITICAL",
+          "location": "Piers P1 & P2 Capping Beam Bearing Shelves",
+          "remedy": "Replace 70mm elastomeric pads with multi-directional PTFE pot bearings (±80mm stroke)"
+        },
+        {
+          "rank": 3,
+          "risk_title": "Negative Moment Shear Web Buckling",
+          "severity": "HIGH",
+          "location": "Box Girder Web Plates within 4m of Pier Supports",
+          "remedy": "Weld 12x150mm vertical plate stiffeners at 1200mm centers"
+        },
+        {
+          "rank": 4,
+          "risk_title": "Center Span Tensile Yielding under 1.5x Overload",
+          "severity": "HIGH",
+          "location": "Box Girder Bottom Flange Mid-Span",
+          "remedy": "Increase flange thickness from 25mm to 32mm across middle 16m zone"
+        }
+      ],
+      "actionable_next_steps": [
+        "1. Issue Engineering Change Order (ECO-01) mandating PTFE pot bearing replacement for 70mm neoprene pads.",
+        "2. Revise Substructure Drawing C-104 to include heavy rip-rap scour protection detail at Pier P1 and P2.",
+        "3. Incorporate vertical web stiffener schedules into steel fabrication package S-201.",
+        "4. Submit updated calculation package to state Department of Transportation / Highways Authority for stamped permit sign-off."
+      ],
+      "assumptions_and_limitations": [
+        "Analysis assumes homogeneous foundation subsoil strata (medium-dense sandy gravel) based on standard borehole data.",
+        "Dynamic vehicle loads modeled using standard AASHTO HL-93 design truck with 33% dynamic load allowance (IM).",
+        "Calculations are 2D/pseudo-3D multi-agent continuum estimates and should be complemented by detailed 3D finite element analysis (FEA) prior to final physical fabrication."
+      ],
+      "sign_off_note": "AI Engineering Decision-Support Screening: This automated multi-agent analysis is designed for pre-fabrication risk identification and failure screening. All physical structures must undergo formal certified review and stamping by a licensed Professional Engineer (PE / SE)."
+    }
+  },
+  "keyAssignments": {
+    "agent_1": { "key": "gsk_demo...", "source": "Demo Mode" },
+    "agent_2": { "key": "gsk_demo...", "source": "Demo Mode" },
+    "agent_3": { "key": "gsk_demo...", "source": "Demo Mode" },
+    "agent_4": { "key": "Internal", "source": "SVG Engine" },
+    "agent_5": { "key": "gsk_demo...", "source": "Demo Mode" },
+    "agent_6": { "key": "gsk_demo...", "source": "Demo Mode" }
+  }
+}
