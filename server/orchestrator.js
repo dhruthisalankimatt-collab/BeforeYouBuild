@@ -330,7 +330,7 @@ async function runMultiAgentPipeline({
 
         notify(4, "Visual Failure Highlighting & Damage Generator", "image", {
           kind: "optimized",
-          status: "ready",
+          status: agent4Res.data.optimized_image_url ? "ready" : "pending",
           url: agent4Res.data.optimized_image_url,
           provider: agent4Res.data.optimized_provider || "svg"
         });
@@ -389,6 +389,8 @@ async function runMultiAgentPipeline({
           });
           if (results.agents.highlight) {
             results.agents.highlight.optimized_image_url = refreshedOpt.url;
+            results.agents.highlight.optimized_provider = refreshedOpt.provider;
+            delete results.agents.highlight.optimized_error;
           }
           notify(5, "Design Optimization & Remediation Agent", "image", {
             kind: "optimized",
@@ -396,7 +398,15 @@ async function runMultiAgentPipeline({
             url: refreshedOpt.url,
             provider: refreshedOpt.provider
           });
-        } catch (_) {}
+        } catch (imageError) {
+          console.error("[Optimized Design]", imageError.message);
+          if (results.agents.highlight) {
+            results.agents.highlight.optimized_image_url = null;
+            results.agents.highlight.optimized_provider = "failed";
+            results.agents.highlight.optimized_error = imageError.message;
+          }
+          notify(5, "Design Optimization & Remediation Agent", "image", { kind: "optimized", status: "failed", error: imageError.message });
+        }
 
         saveRun(currentRunId, results);
 
