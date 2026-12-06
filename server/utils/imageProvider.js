@@ -550,47 +550,22 @@ async function regenerateImage({
   } else {
     // Reference-conditioned redesign after Agent 5; keep mock and damage paths unchanged.
     if (process.env.MOCK_AI !== "1") {
-      if (!process.env.OPENAI_API_KEY?.trim()) throw new Error("OPENAI_API_KEY is missing from the server .env file. Restart Node after setting it.");
-      if (!optimizationData && !remediationActions?.length) throw new Error("Agent 5 optimization data is not available yet.");
-      if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
-        throw new Error("OpenAI optimized design requires a PNG, JPEG or WebP reference; convert SVG/GIF to PNG before uploading.");
-      }
       const actions = optimizationData?.remediation_actions || remediationActions || [];
-      const prompt = [
-        "Generate a complete NEW optimized CAD illustration using the uploaded image as the reference.",
-        "Match its projection, perspective, background, drawing conventions, layout and unaffected geometry. Do not merely recolor or annotate the original.",
-        "Implement every recommended geometric change visibly, including thickness, reinforcement, joints, fasteners and component dimensions where specified. Preserve functionality and unaffected components.",
-        "Use readable dimension lines, leader arrows, units, material grades and numbered callouts for every recommendation. Include a complete optimization schedule, including nonvisual material or process changes. Copy supplied specifications exactly. Distinguish estimated and proposed values; label unknown values as unknown. Never invent measurements or materials.",
-        "Label the output Conceptual proposed design — not to scale; engineering validation required. Do not imply that predicted FoS is verified.",
-        JSON.stringify({ componentName, originalDesign: deconstructionData, optimizationData, remediationActions: actions, projectedFoS })
-      ].join("\n\n");
-      if (prompt.length > 32000) throw new Error("Optimization prompt exceeds image API limit; reduce analysis context without omitting recommendations.");
-      const form = new FormData();
-      form.append("model", process.env.OPENAI_IMAGE_MODEL || "gpt-image-2");
-      form.append("image", new Blob([imageBuffer], { type: mimeType }), path.basename(imagePath));
-      form.append("prompt", prompt);
-      form.append("size", "auto");
-      form.append("quality", "high");
-      form.append("output_format", "png");
-      const response = await fetch("https://api.openai.com/v1/images/edits", {
+      if (!Array.isArray(actions) || !actions.length) throw new Error("Agent 5 returned no optimization recommendations.");
+      if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) throw new Error("Convert reference to PNG, JPEG or WebP first.");
+      const response = await fetch("http://127.0.0.1:5001/edit", {
         method: "POST",
-        headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY },
-        body: form,
-        signal: AbortSignal.timeout(300000)
-      });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
-        const detail = String(body.error?.message || "Check billing, model access and input format.").replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 500);
-        throw new Error("OpenAI optimized image generation failed (HTTP " + response.status + "): " + detail);
-      }
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({image_base64: imageBuffer.toString("base64"), component: componentName || "", actions, materials: optimizationData?.material_comparison_table || []}),
+        signal: AbortSignal.timeout(1800000)
+      }).catch(err => { throw new Error("Local image editor unavailable or timed out. Start genai_engine/local_image_editor.py on port 5001. " + err.message); });
       const result = await response.json();
-      const encoded = result?.data?.[0]?.b64_json;
-      if (!encoded) throw new Error("OpenAI returned no optimized image.");
-      const png = Buffer.from(encoded, "base64");
-      if (png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Error("OpenAI returned an unexpected image format.");
+      if (!response.ok) throw new Error("Local image generation failed: " + JSON.stringify(result.detail || result));
+      const png = Buffer.from(result.image_base64 || "", "base64");
+      if (png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Error("Local editor did not return PNG.");
       const filename = `${runId}_optimized.png`;
       fs.writeFileSync(path.join(GENERATED_DIR, filename), png);
-      return { url: `/generated/${filename}`, provider: "openai-image" };
+      return { url: `/generated/${filename}`, provider: "local-flux2-klein" };
     }
 
     // Optimized Design ONLY: Use Local Python Model (/api/generate-optimized-design)
