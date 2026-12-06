@@ -65,13 +65,18 @@ def edit(req: EditRequest):
                       "Output only the revised drawing, not a report or instruction list. "
                        "Replace obsolete dimensions with the exact new values, draw dimension arrows at the modified features, and show consistent geometry in side, front, top and detail views. Do not retain conflicting old labels. Changes: " + "; ".join(specs))
             model = get_pipe()
-            if len(model.tokenizer.encode(prompt)) > 512:
-                raise ValueError("Optimization instructions exceed model context; shorten geometric specifications.")
+            # Use the full prompt, including the chat template overhead used by FLUX.
+            # Increase the conditioning budget rather than dropping any remediation.
+            messages = [{"role": "user", "content": prompt}]
+            tokens = model.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)
+            token_count = len(tokens)
+            sequence_length = max(512, ((token_count + 127) // 128) * 128 + 128)
+            print(f"CAD prompt: {token_count} tokens; conditioning budget: {sequence_length}; {len(specs)} recommendations", flush=True)
             started = time.perf_counter()
             with torch.inference_mode():
                 image = model(image=source, prompt=prompt, width=w, height=h,
                               guidance_scale=1.0, num_inference_steps=4,
-                              max_sequence_length=512,
+                              max_sequence_length=sequence_length,
                               generator=torch.Generator("cuda").manual_seed(secrets.randbits(32))).images[0].convert("RGB")
             comparison = source.resize(image.size)
             delta = sum(ImageStat.Stat(ImageChops.difference(comparison, image)).mean) / 3
