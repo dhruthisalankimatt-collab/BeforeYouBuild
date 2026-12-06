@@ -7,7 +7,7 @@ import secrets
 import threading
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from PIL import Image, ImageOps, ImageChops, ImageStat
+from PIL import Image, ImageOps, ImageChops, ImageStat, ImageDraw, ImageFont
 import torch
 
 app = FastAPI()
@@ -43,23 +43,27 @@ def edit(req: EditRequest):
     try:
         with lock:
             source = ImageOps.exif_transpose(Image.open(io.BytesIO(base64.b64decode(req.image_base64)))).convert("RGB")
-            limit = int(os.getenv('CAD_EDIT_SIZE', '640'))
-            source.thumbnail((limit, limit))
+            limit = int(os.getenv('CAD_EDIT_SIZE', '1024'))
+            scale = limit / max(source.size)
+            source = source.resize(tuple(max(64, round(v * scale)) for v in source.size), Image.Resampling.LANCZOS)
             w, h = [max(64, round(v / 16) * 16) for v in source.size]
             source = source.resize((w, h), Image.Resampling.LANCZOS)
             specs = []
+            callouts = []
             for action in req.actions:
                 if isinstance(action, dict):
                     specs.append(str(action.get("target_component_or_gap", "")) + ": " +
                                  str(action.get("recommended_specification") or action))
+                    callouts.append((str(action.get("target_component_or_gap", "Component")), str(action.get("recommended_specification") or action)))
                 else:
                     specs.append(str(action))
+                    callouts.append(("Modification", str(action)))
             prompt = ("Create a revised technical CAD drawing of " + req.component +
                       ". Physically redraw the affected parts in every applicable view. "
                       "Show the new ribs, sections, joints or fasteners where specified. "
                       "Keep the reference drawing layout, projection, line style and unaffected geometry. "
                       "Output only the revised drawing, not a report or instruction list. "
-                      "Update affected dimension labels where specified. Changes: " + "; ".join(specs))
+                       "Replace obsolete dimensions with the exact new values, draw dimension arrows at the modified features, and show consistent geometry in side, front, top and detail views. Do not retain conflicting old labels. Changes: " + "; ".join(specs))
             model = get_pipe()
             if len(model.tokenizer.encode(prompt)) > 512:
                 raise ValueError("Optimization instructions exceed model context; shorten geometric specifications.")
@@ -74,8 +78,37 @@ def edit(req: EditRequest):
             print(f"CAD generation: {time.perf_counter()-started:.1f}s; mean pixel difference {delta:.2f}", flush=True)
             if delta < 1.0:
                 raise ValueError("Generated drawing is nearly identical to the reference; regenerate to try another seed.")
+            # Keep the drawing dominant; typeset exact proposed specifications in a compact side panel.
+            # This is not a measurement of the generated geometry.
+            image = image.resize((image.width * 2, image.height * 2), Image.Resampling.LANCZOS)
+            font = ImageFont.truetype("arial.ttf" if os.name == "nt" else "DejaVuSans.ttf", 24)
+            heading = ImageFont.truetype("arial.ttf" if os.name == "nt" else "DejaVuSans.ttf", 30)
+            panel_width = 760
+            def wrap(value):
+                lines, line = [], ""
+                for word in value.split():
+                    candidate = (line + " " + word).strip()
+                    if font.getlength(candidate) > panel_width - 48 and line:
+                        lines.append(line)
+                        line = word
+                    else:
+                        line = candidate
+                return lines + ([line] if line else [])
+            rows = []
+            for i, (target, spec) in enumerate(callouts, 1):
+                rows.extend(wrap(f"{i}. {target}: {spec}") + [""])
+            height = max(image.height, 110 + len(rows) * 32)
+            canvas = Image.new("RGB", (image.width + panel_width, height), "white")
+            canvas.paste(image, (0, 0))
+            draw = ImageDraw.Draw(canvas)
+            x = image.width + 24
+            draw.line((image.width, 0, image.width, height), fill="#183b63", width=3)
+            draw.text((x, 20), "PROPOSED DIMENSIONS / MATERIALS", font=heading, fill="#183b63")
+            draw.text((x, 62), "Conceptual drawing; geometry not verified", font=font, fill="#183b63")
+            for i, line in enumerate(rows):
+                draw.text((x, 104 + i * 32), line, font=font, fill="#183b63")
             out = io.BytesIO()
-            image.save(out, format="PNG")
+            canvas.save(out, format="PNG")
             return {"image_base64": base64.b64encode(out.getvalue()).decode("ascii"), "provider": "local-flux2-klein"}
     except Exception as exc:
         raise HTTPException(500, str(exc)) from exc
