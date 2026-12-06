@@ -545,6 +545,46 @@ async function regenerateImage({
     fs.writeFileSync(path.join(GENERATED_DIR, filename), svg, "utf-8");
     return { url: `/generated/${filename}`, provider: "svg" };
   } else {
+    // Reference-conditioned redesign after Agent 5; keep mock and damage paths unchanged.
+    if (process.env.MOCK_AI !== "1" && process.env.OPENAI_API_KEY &&
+        (optimizationData || remediationActions?.length)) {
+      if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
+        throw new Error("OpenAI optimized design requires a PNG, JPEG or WebP reference; convert SVG/GIF to PNG before uploading.");
+      }
+      const actions = optimizationData?.remediation_actions || remediationActions || [];
+      const prompt = [
+        "Generate a complete NEW optimized CAD illustration using the uploaded image as the reference.",
+        "Match its projection, perspective, background, drawing conventions, layout and unaffected geometry. Do not merely recolor or annotate the original.",
+        "Implement every recommended geometric change visibly, including thickness, reinforcement, joints, fasteners and component dimensions where specified. Preserve functionality and unaffected components.",
+        "Use readable dimension lines, leader arrows, units, material grades and numbered callouts for every recommendation. Include a complete optimization schedule, including nonvisual material or process changes. Copy supplied specifications exactly. Distinguish estimated and proposed values; label unknown values as unknown. Never invent measurements or materials.",
+        "Label the output Conceptual proposed design — not to scale; engineering validation required. Do not imply that predicted FoS is verified.",
+        JSON.stringify({ componentName, originalDesign: deconstructionData, structuralFindings: structuralData, failureRegions, optimizationData, remediationActions: actions, projectedFoS })
+      ].join("\n\n");
+      if (prompt.length > 32000) throw new Error("Optimization prompt exceeds image API limit; reduce analysis context without omitting recommendations.");
+      const form = new FormData();
+      form.append("model", process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.6-sunburst");
+      form.append("image", new Blob([imageBuffer], { type: mimeType }), path.basename(imagePath));
+      form.append("prompt", prompt);
+      form.append("size", "auto");
+      form.append("quality", "high");
+      form.append("output_format", "png");
+      const response = await fetch("https://api.openai.com/v1/images/edits", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY },
+        body: form,
+        signal: AbortSignal.timeout(300000)
+      });
+      if (!response.ok) throw new Error("OpenAI optimized image generation failed (HTTP " + response.status + "). Check billing, model access and input format.");
+      const result = await response.json();
+      const encoded = result?.data?.[0]?.b64_json;
+      if (!encoded) throw new Error("OpenAI returned no optimized image.");
+      const png = Buffer.from(encoded, "base64");
+      if (png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Error("OpenAI returned an unexpected image format.");
+      const filename = `${runId}_optimized.png`;
+      fs.writeFileSync(path.join(GENERATED_DIR, filename), png);
+      return { url: `/generated/${filename}`, provider: "openai-image" };
+    }
+
     // Optimized Design ONLY: Use Local Python Model (/api/generate-optimized-design)
     if (process.env.MOCK_AI !== "1" && ((remediationActions && remediationActions.length > 0) || optimizationData)) {
       try {
