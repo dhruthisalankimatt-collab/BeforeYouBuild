@@ -879,7 +879,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
         if (activeInspectorMode === "optimized" && inspectorOptimizedImg.src) {
-          triggerDownload(inspectorOptimizedImg.src, `${currentRunId || 'sim'}_optimized.svg`);
+          triggerDownload(inspectorOptimizedImg.src, `${currentRunId || 'sim'}_optimized.${new URL(inspectorOptimizedImg.src).pathname.toLowerCase().endsWith('.png') ? 'png' : 'svg'}`);
           return;
         }
         if (activeInspectorMode === "original" && inspectorOriginalImg.src) {
