@@ -792,11 +792,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnZoomImage) {
       btnZoomImage.addEventListener("click", () => {
         let activeSrc = inspectorOriginalImg.src;
-        const isOverlay = activeInspectorMode === "overlay";
+        const isOverlay = ["overlay", "damage"].includes(activeInspectorMode);
 
-        if (activeInspectorMode === "damage" && inspectorDamageImg.src) {
-          activeSrc = inspectorDamageImg.src;
-        } else if (activeInspectorMode === "optimized" && inspectorOptimizedImg.src) {
+        if (activeInspectorMode === "optimized" && inspectorOptimizedImg.src) {
           activeSrc = inspectorOptimizedImg.src;
         }
 
@@ -874,10 +872,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // Download Image Button
     if (btnDownloadImage) {
       btnDownloadImage.addEventListener("click", () => {
-        if (activeInspectorMode === "damage" && inspectorDamageImg.src) {
-          triggerDownload(inspectorDamageImg.src, `${currentRunId || 'sim'}_damage.svg`);
-          return;
-        }
         if (activeInspectorMode === "optimized" && inspectorOptimizedImg.src) {
           triggerDownload(inspectorOptimizedImg.src, `${currentRunId || 'sim'}_optimized.${new URL(inspectorOptimizedImg.src).pathname.toLowerCase().endsWith('.png') ? 'png' : 'svg'}`);
           return;
@@ -1045,16 +1039,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    if (mode === "overlay") {
+    if (mode === "overlay" || mode === "damage") {
       inspectorOriginalImg.style.display = "block";
       inspectorPinsOverlay.style.display = "block";
     } else if (mode === "original") {
       inspectorOriginalImg.style.display = "block";
-    } else if (mode === "damage") {
-      if (!inspectorDamageImg.src || inspectorDamageImg.src.endsWith("/")) {
-        inspectorDamageImg.src = inspectorOriginalImg.src;
-      }
-      inspectorDamageImg.style.display = "block";
     } else if (mode === "optimized") {
       if (!inspectorOptimizedImg.src || inspectorOptimizedImg.src.endsWith("/")) {
         inspectorOptimizedImg.src = inspectorOriginalImg.src;
@@ -1073,7 +1062,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Recompute bounds on view toggle (especially since display changes)
     setTimeout(() => {
       const bounds = DrawingViewer.syncFrameDimensions(canvasWrapper, inspectorOriginalImg);
-      if (bounds && mode === "overlay") {
+      if (bounds && (mode === "overlay" || mode === "damage")) {
         DrawingViewer.renderPins(inspectorPinsOverlay, DrawingViewer.currentCallouts, bounds.renderW, bounds.renderH, true);
       }
     }, 20);
