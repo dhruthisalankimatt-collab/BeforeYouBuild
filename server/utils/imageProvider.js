@@ -373,6 +373,9 @@ async function generateSimulationImages({
   const damageFilePath = path.join(GENERATED_DIR, damageFilename);
   fs.writeFileSync(damageFilePath, damageSvg, "utf-8");
 
+  // Live optimized images are generated only after Agent 5 finishes.
+  if (process.env.MOCK_AI !== "1") return { damageUrl: `/generated/${damageFilename}`, optimizedUrl: null, damageProvider: "svg", optimizedProvider: "pending", providerUsed: "svg" };
+
   // 2. Generate Optimized View
   const optimizedSvg = renderOptimizedSvg({
     imageBuffer,
@@ -546,8 +549,9 @@ async function regenerateImage({
     return { url: `/generated/${filename}`, provider: "svg" };
   } else {
     // Reference-conditioned redesign after Agent 5; keep mock and damage paths unchanged.
-    if (process.env.MOCK_AI !== "1" && process.env.OPENAI_API_KEY &&
-        (optimizationData || remediationActions?.length)) {
+    if (process.env.MOCK_AI !== "1") {
+      if (!process.env.OPENAI_API_KEY?.trim()) throw new Error("OPENAI_API_KEY is missing from the server .env file. Restart Node after setting it.");
+      if (!optimizationData && !remediationActions?.length) throw new Error("Agent 5 optimization data is not available yet.");
       if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
         throw new Error("OpenAI optimized design requires a PNG, JPEG or WebP reference; convert SVG/GIF to PNG before uploading.");
       }
@@ -558,11 +562,11 @@ async function regenerateImage({
         "Implement every recommended geometric change visibly, including thickness, reinforcement, joints, fasteners and component dimensions where specified. Preserve functionality and unaffected components.",
         "Use readable dimension lines, leader arrows, units, material grades and numbered callouts for every recommendation. Include a complete optimization schedule, including nonvisual material or process changes. Copy supplied specifications exactly. Distinguish estimated and proposed values; label unknown values as unknown. Never invent measurements or materials.",
         "Label the output Conceptual proposed design — not to scale; engineering validation required. Do not imply that predicted FoS is verified.",
-        JSON.stringify({ componentName, originalDesign: deconstructionData, structuralFindings: structuralData, failureRegions, optimizationData, remediationActions: actions, projectedFoS })
+        JSON.stringify({ componentName, originalDesign: deconstructionData, optimizationData, remediationActions: actions, projectedFoS })
       ].join("\n\n");
       if (prompt.length > 32000) throw new Error("Optimization prompt exceeds image API limit; reduce analysis context without omitting recommendations.");
       const form = new FormData();
-      form.append("model", process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.6-sunburst");
+      form.append("model", process.env.OPENAI_IMAGE_MODEL || "gpt-image-2");
       form.append("image", new Blob([imageBuffer], { type: mimeType }), path.basename(imagePath));
       form.append("prompt", prompt);
       form.append("size", "auto");
@@ -574,7 +578,11 @@ async function regenerateImage({
         body: form,
         signal: AbortSignal.timeout(300000)
       });
-      if (!response.ok) throw new Error("OpenAI optimized image generation failed (HTTP " + response.status + "). Check billing, model access and input format.");
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        const detail = String(body.error?.message || "Check billing, model access and input format.").replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 500);
+        throw new Error("OpenAI optimized image generation failed (HTTP " + response.status + "): " + detail);
+      }
       const result = await response.json();
       const encoded = result?.data?.[0]?.b64_json;
       if (!encoded) throw new Error("OpenAI returned no optimized image.");
