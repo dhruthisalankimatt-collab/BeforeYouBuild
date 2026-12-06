@@ -512,10 +512,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const dUrl = resolveWebImageUrl(data.url);
         inspectorDamageImg.src = dUrl;
         inspectorProviderBadge.textContent = `Provider: ${data.provider?.toUpperCase() || 'SVG'}`;
+      } else if (data.kind === "optimized" && data.status === "failed") {
+        inspectorOptimizedImg.removeAttribute("src");
+        baAfterImg.removeAttribute("src");
+        inspectorProviderBadge.textContent = "Optimized generation failed";
+        showToast(data.error || "Optimized image generation failed.", "error");
       } else if (data.kind === "optimized" && data.url) {
         const oUrl = resolveWebImageUrl(data.url);
         inspectorOptimizedImg.src = oUrl;
         baAfterImg.src = oUrl;
+        inspectorProviderBadge.textContent = `Optimized provider: ${(data.provider || "unknown").toUpperCase()}`;
       }
     } else if (event === "agent-failed") {
       stopPipelineTimer();
@@ -1173,6 +1179,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (optUrl) {
       inspectorOptimizedImg.src = optUrl;
       baAfterImg.src = optUrl;
+      inspectorProviderBadge.textContent = `Optimized provider: ${(highlight.optimized_provider || "unknown").toUpperCase()}`;
+    } else {
+      inspectorOptimizedImg.removeAttribute("src");
+      baAfterImg.removeAttribute("src");
+      if (highlight.optimized_error) {
+        inspectorProviderBadge.textContent = "Optimized generation failed";
+        showToast(highlight.optimized_error, "error");
+      }
     }
 
     // A. Executive Verdict Banner
