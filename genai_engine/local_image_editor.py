@@ -1,12 +1,13 @@
 """Local-only optimized CAD visualization service; run in a separate CUDA venv."""
 import base64
 import io
-import json
+import os
+import time
+import secrets
 import threading
-import textwrap
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from PIL import Image, ImageOps, ImageDraw, ImageFont
+from PIL import Image, ImageOps, ImageChops, ImageStat
 import torch
 
 app = FastAPI()
@@ -42,49 +43,39 @@ def edit(req: EditRequest):
     try:
         with lock:
             source = ImageOps.exif_transpose(Image.open(io.BytesIO(base64.b64decode(req.image_base64)))).convert("RGB")
-            source.thumbnail((768, 768))
+            limit = int(os.getenv('CAD_EDIT_SIZE', '640'))
+            source.thumbnail((limit, limit))
             w, h = [max(64, round(v / 16) * 16) for v in source.size]
             source = source.resize((w, h), Image.Resampling.LANCZOS)
             specs = []
-            for i, action in enumerate(req.actions, 1):
+            for action in req.actions:
                 if isinstance(action, dict):
-                    detail = "; ".join(f"{k.replace('_', ' ')}: {v}" for k, v in action.items())
+                    specs.append(str(action.get("target_component_or_gap", "")) + ": " +
+                                 str(action.get("recommended_specification") or action))
                 else:
-                    detail = str(action)
-                specs.append(f"{i}. {detail}")
-            prompt = ("Redraw this engineering CAD design as a revised design. Preserve the reference projection, "
-                      "background, drawing style and unaffected parts. Visibly implement all geometric changes below. "
-                      "Do not merely restyle. Do not invent dimensions or labels. "
-                      + "\n".join(specs))
+                    specs.append(str(action))
+            prompt = ("Create a revised technical CAD drawing of " + req.component +
+                      ". Physically redraw the affected parts in every applicable view. "
+                      "Show the new ribs, sections, joints or fasteners where specified. "
+                      "Keep the reference drawing layout, projection, line style and unaffected geometry. "
+                      "Output only the revised drawing, not a report or instruction list. "
+                      "Update affected dimension labels where specified. Changes: " + "; ".join(specs))
             model = get_pipe()
-            # Reject overlong conditioning rather than silently dropping recommendations.
-            tokenizer = model.tokenizer
-            if len(tokenizer.encode(prompt)) > 512:
-                # Keep every action in the exact schedule; use its geometric specification for conditioning.
-                prompt = ("Revise the reference CAD geometry, preserving style and perspective. Apply: " +
-                          "; ".join(str(a.get("target_component_or_gap", "")) + ": " +
-                          str(a.get("recommended_specification", a)) if isinstance(a, dict) else str(a) for a in req.actions))
-            if len(tokenizer.encode(prompt)) > 512:
-                raise ValueError("Geometric recommendations exceed the model text budget; shorten specifications without removing changes.")
+            if len(model.tokenizer.encode(prompt)) > 512:
+                raise ValueError("Optimization instructions exceed model context; shorten geometric specifications.")
+            started = time.perf_counter()
             with torch.inference_mode():
                 image = model(image=source, prompt=prompt, width=w, height=h,
                               guidance_scale=1.0, num_inference_steps=4,
                               max_sequence_length=512,
-                              generator=torch.Generator("cuda").manual_seed(42)).images[0].convert("RGB")
-            # Render exact source specifications separately, never trust generated lettering.
-            font = ImageFont.truetype("arial.ttf", 20) if __import__("os").name == "nt" else ImageFont.load_default(size=20)
-            lines = ["PROPOSED OPTIMIZATIONS — geometry not verified", req.component,
-                     "Conceptual visualization; not to scale. Specifications are proposed, not measured."]
-            for item in specs + ["Material specifications:"] + [json.dumps(x, ensure_ascii=False) for x in req.materials]:
-                lines.extend(textwrap.wrap(item, width=95) or [""])
-                lines.append("")
-            canvas = Image.new("RGB", (max(1200, w), h + 50 + 28 * len(lines)), "white")
-            canvas.paste(image, ((canvas.width-w)//2, 0))
-            draw = ImageDraw.Draw(canvas)
-            for i, line in enumerate(lines):
-                draw.text((24, h+20+i*28), line, fill="black", font=font)
+                              generator=torch.Generator("cuda").manual_seed(secrets.randbits(32))).images[0].convert("RGB")
+            comparison = source.resize(image.size)
+            delta = sum(ImageStat.Stat(ImageChops.difference(comparison, image)).mean) / 3
+            print(f"CAD generation: {time.perf_counter()-started:.1f}s; mean pixel difference {delta:.2f}", flush=True)
+            if delta < 1.0:
+                raise ValueError("Generated drawing is nearly identical to the reference; regenerate to try another seed.")
             out = io.BytesIO()
-            canvas.save(out, format="PNG")
+            image.save(out, format="PNG")
             return {"image_base64": base64.b64encode(out.getvalue()).decode("ascii"), "provider": "local-flux2-klein"}
     except Exception as exc:
         raise HTTPException(500, str(exc)) from exc
